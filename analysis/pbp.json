@@ -1,0 +1,72 @@
+{
+  "columns": [
+    "competitive_margin",
+    "shot_expected_margin",
+    "dunks",
+    "rim_attempts",
+    "threes",
+    "transition_attempts",
+    "assisted_makes",
+    "live_turnovers",
+    "blocked_shots",
+    "second_chance_attempts",
+    "ft_surplus",
+    "three_surplus"
+  ],
+  "years": {
+    "2019": {
+      "n": 5605,
+      "valid": 4444,
+      "both": 5214,
+      "sha256": "4c50a9b6224553d89b16fc7d9a46498d45dd00d8d951f9849d5ec7e3afe1c785"
+    },
+    "2020": {
+      "n": 5330,
+      "valid": 4263,
+      "both": 5009,
+      "sha256": "feb71babe912aa6e1ff8a08c9ee85c3eef8055a29e1cfa75cfd45304507dcfa9"
+    },
+    "2021": {
+      "n": 3947,
+      "valid": 3054,
+      "both": 3501,
+      "sha256": "0f95d56c6d072474595374ad550c7ff658cacc44d0c3d243071b4f5d887cb325"
+    },
+    "2022": {
+      "n": 5475,
+      "valid": 4274,
+      "both": 5172,
+      "sha256": "5b6a29a8f2723908679d88d95c4c70103cabce50a5a9c174df712ad821468d9e"
+    },
+    "2023": {
+      "n": 5715,
+      "valid": 4532,
+      "both": 5419,
+      "sha256": "3e0e3a5bbdc9a875214d70fe556e2f49fb054be56fd938ac668c2c97afe49e48"
+    },
+    "2024": {
+      "n": 5726,
+      "valid": 4753,
+      "both": 5445,
+      "sha256": "71c7e7665bc05df30e7ce514b13da2b30209036fc36fc4200cd0f033b710f6c2"
+    },
+    "2025": {
+      "n": 5764,
+      "valid": 4880,
+      "both": 5406,
+      "sha256": "dedc024cc61cdc7aa4580d816fe343b449be28282479a84912c679001ef1b5df"
+    },
+    "2026": {
+      "n": 5752,
+      "valid": 5727,
+      "both": 5527,
+      "sha256": "94085a4999a071953617f1b46b9b867999fab1209900ef17ef77a1448fadb434"
+    },
+    "2027": {
+      "n": 5471,
+      "valid": 2223,
+      "both": 5254,
+      "sha256": "881afbac6a399462d01c81213b83bfe0872a8d74084b3bee7e30d9abfec75c5e"
+    }
+  }
+}
