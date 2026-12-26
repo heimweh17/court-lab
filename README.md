@@ -24,11 +24,14 @@ python study.py 2025
 python study.py 2026
 python trends.py
 python publish.py
+python point_study.py
+python details.py
+python rotation_study.py
 python -m unittest -v
 python crosscheck.py
 ```
 
-研究和更新分开。日常运行 `python fetch.py 2027`、`python verify.py`、`python publish.py` 和测试即可。仓库中已发布的 2026 和过去已锁定的比赛不会随研究自动重算。重建历史网页请在单独的临时副本中移出两个赛季 JSON 后执行完整复算。2027 时间戳无法通过事后计算重建。
+研究和更新分开。日常运行 `python fetch.py 2027`、`python verify.py`、`python publish.py`、`python details.py 2027` 和测试即可。仓库中已发布的 2026 和过去已锁定的比赛不会随研究自动重算。重建历史网页请在单独的临时副本中移出两个赛季 JSON 后执行完整复算。2027 时间戳无法通过事后计算重建。
 
 ## 数据来源和边界
 
@@ -52,3 +55,13 @@ python crosscheck.py
 首页冠军旗展示所选赛季净效率前五。球队目录为 `#teams/2027/`。赛程搜索覆盖所选赛季，清空查询后回到当前比赛日。模拟链接如 `#compare/2027/150_248_0`，最后一项分别以 -1、0、1 表示第一队主场、中立场和第二队主场。模拟器使用所选赛季的最新评级，单场页保留已锁定或回放概率。
 
 `site/logos/` 按 ESPN 球队 ID 保存校队标识，来源为原始技术统计中的 ESPN CDN 球队图标。各校标识归各自权利人所有。新增球队需补充对应 PNG，缺图时页面保留校名。Graduate 与 Anton 随站点本地加载，授权文本位于 `site/fonts/`。运行 `python offline.py` 会把队标、字体和数据嵌入单文件。
+
+## 比赛中心与周排名
+
+[比赛中心](https://heimweh17.github.io/court-lab/#game/2027/401921098) · [周排名](https://heimweh17.github.io/court-lab/#trends/2027/) · [攻防图](https://heimweh17.github.io/court-lab/#map/2027/150)
+
+赛季补充文件按需加载。比赛时间为美东时间。逐节得分须合计为终场总分，球队投篮折算须匹配比分，[球员数据](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_player_boxscores)仅在全队得分吻合时展示前三名。缺失项省略。交锋记录从 2021–22 赛季开始，仅显示比赛日前的对阵。历史排名按周一至周日分组，使用每周最后完赛日的模型状态，末周可以未完。净效率取两位小数，同分按球队 ID 升序。攻防图中防守失分越少位置越高，参照线为所有队的均值。
+
+赛前状态从当天更新前的模型取得，节奏以 5 场 69 回合为先验。初次补录的快照和预计得分为重建值，原锁定时间只证明胜率已发布。后续更新保存锁定时的快照与预计得分。回放历史比赛请保留原文件。独立线性回归用调整后进攻、对方防守、场地与双方节奏估计含加时的单队得分。2019–25 每季用此前赛季训练，场均绝对误差从 8.48 降到 8.12 分。站点使用截至 2025 的训练系数。胜率与得分模型独立，接近五五开的比赛可能方向不同。
+
+[轮换与赛程实验](analysis/rotation.md)另比较 86 组参数。2026 只作复查，未用于选择或拟合候选，2027 未参与实验。日常刷新不运行选模。

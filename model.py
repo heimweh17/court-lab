@@ -86,7 +86,7 @@ K = np.array([12, 24, 48] * 3)
 ret = np.repeat([0.35, 0.6, 0.85], 3)
 
 
-def replay(last=2027):
+def replay(last=2027, observe=None, observe_from=2026):
     prior = {}
     for y in range(2014, last + 1):
         teams, games = read(y)
@@ -98,6 +98,8 @@ def replay(last=2027):
         info = []
         for day, batch in groupby(games, key=lambda g: g[0]):
             batch = list(batch)
+            if observe and y >= observe_from:
+                observe(y, day, batch, state, False)
             now = date.fromisoformat(day).toordinal()
             for g in batch:
                 _, i, h, a, v, x, z, p, f, ok, ot = g
@@ -141,6 +143,8 @@ def replay(last=2027):
                     s[7] += sign * f
                     s[8] = now
                     s[9] += int(b < c)
+            if observe and y >= observe_from:
+                observe(y, day, batch, state, True)
         prior = state
         print(y, len(teams), len(info), sum(r[-1] for r in info), flush=True)
         yield teams, state, info, np.array(X)

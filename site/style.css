@@ -1096,12 +1096,7 @@ header select {
 header select:hover {
   background: #45295a;
 }
-header select:disabled {
-  display: none;
-}
-header:has(:disabled) nav {
-  margin-right: auto;
-}
+
 .brand img,
 .team img,
 .flag img,
@@ -1550,9 +1545,7 @@ button:enabled:active,
   nav a {
     padding: 12px 8px;
   }
-  header:has(:disabled) nav {
-    margin: 0;
-  }
+
   main {
     padding-inline: 16px;
   }
@@ -1959,5 +1952,172 @@ button:enabled:active,
   .game:hover .detail svg,
   aside h2 a:hover svg {
     transform: none !important;
+  }
+}
+html {
+  scrollbar-gutter: stable;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.pair > * {
+  min-width: 0;
+}
+.sheet :is(th, td) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sheet :is(th, td):first-child {
+  text-align: left;
+}
+.sheet .team {
+  justify-content: flex-end;
+  text-decoration: none;
+}
+.sheet td:first-child .team {
+  justify-content: flex-start;
+}
+.sheet .team:hover {
+  color: #744398;
+}
+.sheet .team img {
+  transition: transform 0.16s;
+}
+.sheet .team:hover img {
+  transform: scale(1.17);
+}
+.sheet .scroll + .scroll {
+  margin-top: 14px;
+}
+.sheet small {
+  color: #605469;
+}
+.fine {
+  color: var(--cream);
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.form,
+#legend,
+#legend > div,
+#cursor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.result {
+  background: #69394e;
+  color: white;
+  padding: 10px;
+  font: 16px Graduate;
+  border: 2px solid var(--arena-deep);
+  box-shadow: 3px 3px var(--arena-deep);
+}
+.result.won {
+  background: #216956;
+}
+.result:hover {
+  transform: translate(-2px, -2px);
+}
+#legend > div {
+  border-left: 5px solid var(--series);
+  background: #f4eddd;
+  padding: 6px 10px;
+  min-height: 46px;
+  font-weight: bold;
+}
+#legend b {
+  color: var(--series);
+}
+#legend button {
+  padding: 0;
+  min-width: 34px;
+  min-height: 34px;
+  box-shadow: none;
+  background: transparent;
+  border: 0;
+  font: 24px Arial;
+}
+#plot {
+  margin: 22px 0 8px;
+  cursor: crosshair;
+}
+#plot svg {
+  display: block;
+  overflow: visible;
+  fill: #493951;
+  font: 12px var(--f-ui);
+}
+#cursor {
+  justify-content: center;
+  font-size: 15px;
+  min-height: 46px;
+}
+#cursor input {
+  flex: 1;
+  accent-color: var(--masthead);
+  box-shadow: none;
+  min-width: 100px;
+  padding: 0;
+}
+#numbers {
+  margin-top: 26px;
+}
+.sheet .up {
+  color: #126344;
+}
+.sheet .down {
+  color: #a13431;
+}
+#lookup {
+  max-width: 100%;
+  flex: 1;
+  min-width: 180px;
+}
+@media (max-width: 850px) {
+  .pair {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+}
+@media (max-width: 600px) {
+  .sheet {
+    padding: 14px 10px;
+  }
+  .sheet :is(td, th) {
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+  .sheet .team {
+    gap: 4px;
+  }
+  .sheet .team img {
+    width: 21px;
+    height: 21px;
+  }
+  .sheet small {
+    display: block;
+  }
+  #legend {
+    gap: 5px;
+  }
+  #legend > div {
+    width: 100%;
+    font-size: 14px;
+    min-height: 38px;
+    padding: 2px 6px;
+  }
+  #legend b {
+    margin-left: auto;
+  }
+  #cursor {
+    font-size: 13px;
+  }
+  #lookup {
+    flex-basis: 100%;
   }
 }

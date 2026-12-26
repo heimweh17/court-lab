@@ -7,6 +7,7 @@ def inventory():
     return {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted(Path("cache").glob("*.parquet"))
+        if not p.name.startswith("player_box_")
     }
 
 

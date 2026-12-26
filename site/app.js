@@ -251,6 +251,7 @@ function report(id) {
    ["Pace", num(pace)],
  ])}
  <div class="actions">Through ${day(D.through)}<a class="action" href="${link("compare", id)}">Predict ${arrow}</a></div>
+ ${profile(id, done)}
  ${up.length ? "<h2>Upcoming</h2>" + cards(up) : ""}${done.length ? "<h2>Results</h2>" + cards(done) : ""}`;
 }
 function duel(a, h, first, second) {
@@ -268,30 +269,551 @@ function duel(a, h, first, second) {
     "</div>"
   );
 }
-function center(id) {
-  const g = G.find((g) => g[1] == id);
-  const [d, , h, a, v, x, z, p, stamp, ok] = g;
-  const pa = pct(p == null ? null : 1 - p),
-    ph = pct(p);
-  main.innerHTML = `<h1>${state(g)}</h1>
- <div class="actions"><a href="${link("scores", d)}">← ${day(d)}</a><span>${v ? named(h) + " · Home" : "Neutral court"}</span></div>
- ${duel(a, h, z ?? pa, x ?? ph)}
- ${
-   x != null
-     ? stats([
-         [named(a), pa],
-         [named(h), ph],
-         ["Forecast", stamp ? "Locked" : p == null ? "—" : "Replay"],
-         [
-           "Margin",
-           (x > z ? esc(T[h][1]) : esc(T[a][1])) + " +" + Math.abs(x - z),
-         ],
-       ])
-     : ""
- }
- <div class="actions"><span>${stamp ? "Locked · " + new Date(stamp).toUTCString() : x != null ? "" : p == null ? "No forecast saved" : "Ratings · " + day(D.through)}</span><a class="action" href="${link("compare", a + "_" + h + "_" + v)}">Predict ${arrow}</a></div>
- ${x != null && !ok ? "<p>Incomplete box score · 69 estimated possessions</p>" : ""}`;
+let extra;
+const panel = (title, html) =>
+  "<section><h2>" +
+  title +
+  '</h2><div class="paper sheet">' +
+  html +
+  "</div></section>";
+const abbr = (t) => esc(T[t][1]);
+const label = (t) =>
+  `<a class="team" href="${link("team", t)}">${crest(t)}${abbr(t)}</a>`;
+function record(list, t) {
+  const wins = list.filter((g) => (g[2] == t) === g[5] > g[6]).length;
+  return wins + "–" + (list.length - wins);
 }
+function profile(id, done) {
+  const scores = done.map((g) => (g[2] == id ? [g[5], g[6]] : [g[6], g[5]]));
+  const avg = (i) =>
+    scores.length
+      ? num(scores.reduce((n, r) => n + r[i], 0) / scores.length)
+      : "—";
+  const boxes = done
+    .map((g) => extra.games[g[1]]?.[7][g[2] == id ? 0 : 1])
+    .filter(Boolean);
+  const sum = (i) => boxes.reduce((n, b) => n + b[i], 0);
+  const rate = (i, j) => (sum(j) ? pct(sum(i) / sum(j)) : "—");
+  const agg = (i) => {
+    let values = boxes.map((b) => b[i]).filter((n) => n != null);
+    return values.length
+      ? num(values.reduce((a, b) => a + b) / values.length)
+      : "—";
+  };
+  const form = done
+    .slice(0, 5)
+    .reverse()
+    .map((g) => {
+      let win = (g[2] == id) === g[5] > g[6];
+      return `<a class="result ${win ? "won" : ""}" href="${link("game", g[1])}" title="${day(g[0])} · ${abbr(g[3])} ${g[6]}–${g[5]} ${abbr(g[2])}">${win ? "W" : "L"}</a>`;
+    })
+    .join("");
+  const tabs = `<div class="actions"><div class="form">${form}</div><a href="${link("trends", id)}">Rank history ${arrow}</a><a href="${link("map", id)}">Offense × defense ${arrow}</a></div>`;
+  if (!done.length) return tabs;
+  const splits = [
+    ["Home", done.filter((g) => g[4] && g[2] == id)],
+    ["Away", done.filter((g) => g[4] && g[3] == id)],
+    ["Neutral", done.filter((g) => !g[4])],
+    ["Last 10", done.slice(0, 10)],
+  ];
+  return (
+    tabs +
+    `<div class="pair">${panel(
+      "Record",
+      table(
+        ["Court", "W–L", "For", "Against"],
+        splits.map(([k, list]) => [
+          k,
+          record(list, id),
+          ...[0, 1].map((i) =>
+            list.length
+              ? num(
+                  list.reduce((s, g) => s + g[g[2] == id ? 5 + i : 6 - i], 0) /
+                    list.length,
+                )
+              : "—",
+          ),
+        ]),
+      ),
+    )}
+ ${panel(
+   "Per game",
+   table(
+     ["Points", avg(0), "Allowed", avg(1)],
+     [
+       ["FG", rate(0, 1), "Rebounds", agg(6)],
+       ["3PT", rate(2, 3), "Assists", agg(8)],
+       ["FT", rate(4, 5), "Turnovers", agg(9)],
+       ["Steals", agg(10), "Blocks", agg(11)],
+     ],
+   ),
+ )}</div>`
+  );
+}
+function meetings(g) {
+  const [d, , h, a] = g;
+  const list = extra.history
+    .concat(G.filter((r) => r[5] != null).map((r) => [Y, ...r.slice(0, 7)]))
+    .filter(
+      ([, dt, , u, w]) => dt < d && ((h == u && a == w) || (a == u && h == w)),
+    )
+    .reverse();
+  if (!list.length)
+    return '<h2>Previous meetings</h2><p class="empty">None since 2021–22</p>';
+  const rows = list.map(([y, date, i, t, b, v, x, z]) => [
+    `<a href="${+y >= 2026 ? "#game/" + y + "/" + i : "https://www.espn.com/mens-college-basketball/game/_/gameId/" + i}">${day(date)}</a>`,
+    v ? abbr(t) : "Neutral",
+    a == t ? x : z,
+    h == t ? x : z,
+  ]);
+  return panel(
+    "Previous meetings",
+    table(["Date", "Home", abbr(a), abbr(h)], rows),
+  );
+}
+function center(id) {
+  const g = G.find((r) => r[1] == id);
+  if (!g) throw Error("Missing game");
+  const [d, , h, a, v, x, z, p, stamp] = g;
+  const [
+    time,
+    tv,
+    venue,
+    city,
+    event,
+    crowd,
+    periods,
+    boxes,
+    players,
+    [H, A],
+    projected,
+  ] = extra.games[id];
+  const final = x != null;
+  const tip = time
+    ? new Date(time).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "America/New_York",
+      }) + " ET"
+    : "";
+  const meta = [
+    tip,
+    venue,
+    city,
+    tv,
+    crowd ? crowd.toLocaleString("en-US") + " fans" : "",
+  ]
+    .filter(Boolean)
+    .map(esc)
+    .join(" · ");
+  const line = periods.length
+    ? panel(
+        "Scoring",
+        table(
+          [
+            "Team",
+            "1H",
+            "2H",
+            ...periods[0].slice(2).map((_, i) => (i ? "OT" + (i + 1) : "OT")),
+            "Final",
+          ],
+          [
+            [label(a), ...periods[1], "<b>" + z + "</b>"],
+            [label(h), ...periods[0], "<b>" + x + "</b>"],
+          ],
+        ),
+      )
+    : "";
+  const balance = (name, rows) =>
+    panel(name, table(["", label(a), label(h)], rows));
+  const box = boxes.every(Boolean)
+    ? balance(
+        "Team stats",
+        [
+          "FG",
+          "3PT",
+          "FT",
+          ,
+          ,
+          ,
+          "Rebounds",
+          "Offensive reb.",
+          "Assists",
+          "Turnovers",
+          "Steals",
+          "Blocks",
+          "Fouls",
+          "In the paint",
+          "Fast break",
+          "Largest lead",
+        ].flatMap((k, i) => {
+          if (!k || boxes.every((b) => b[i] == null)) return [];
+          return [
+            [
+              k,
+              ...[1, 0].map((j) => {
+                const b = boxes[j],
+                  n = i * 2;
+                return i < 3
+                  ? b[n] +
+                      "–" +
+                      b[n + 1] +
+                      (b[n + 1]
+                        ? " <small>" + pct(b[n] / b[n + 1]) + "</small>"
+                        : "")
+                  : (b[i] ?? "—");
+              }),
+            ],
+          ];
+        }),
+      )
+    : "";
+  const leaders = players.every((l) => l.length)
+    ? panel(
+        "Scoring leaders",
+        [1, 0]
+          .map((i) =>
+            table(
+              [abbr(i ? a : h), "PTS", "REB", "AST"],
+              players[i].map(([name, ...r]) => [esc(name), ...r]),
+            ),
+          )
+          .join(""),
+      )
+    : "";
+  const recent = (t) =>
+    G.filter((r) => r[0] < d && r[5] != null && (r[2] == t || r[3] == t)).slice(
+      -5,
+    );
+  const rows = [
+    ["Record", ...[A, H].map((s) => s[3] + "–" + s[4])],
+    [
+      "Last 5",
+      ...[a, h].map((t) => {
+        const list = recent(t);
+        return list.length ? record(list, t) : "—";
+      }),
+    ],
+    ...["Rank", "Offense", "Defense", "Pace¹"].map((k, j) => [
+      k,
+      ...[A, H].map((s) => (j ? num(s[j === 3 ? 5 : j]) : "#" + s[0])),
+    ]),
+  ];
+  const note = stamp
+    ? "Win odds locked · " + new Date(stamp).toUTCString()
+    : final
+      ? "Historical replay"
+      : "Through " + day(D.through);
+  const forecast =
+    p == null
+      ? ""
+      : balance("Forecast", [
+          ["Win", pct(1 - p), pct(p)],
+          ["Points", ...projected.map(num)],
+          [
+            "Margin",
+            sign(projected[0] - projected[1]),
+            sign(projected[1] - projected[0]),
+          ],
+        ]) +
+        '<p class="fine">' +
+        note +
+        "</p>";
+  const context =
+    balance(final ? "Pregame snapshot" : "Snapshot", rows) +
+    '<p class="fine">¹ Pace adjusted toward 69 possessions.</p>';
+  main.innerHTML = `<h1>${final ? "Final" + (periods[0]?.length > 2 ? " · " + (periods[0].length === 3 ? "OT" : periods[0].length - 2 + "OT") : "") : stamp ? "Locked" : "Matchup"}</h1>
+ <div class="actions"><a href="${link("scores", d)}">← ${day(d)}</a><span>${[esc(event), v ? named(h) + " · Home" : "Neutral court"].filter(Boolean).join(" · ")}</span></div>
+ ${duel(a, h, z ?? pct(p == null ? null : 1 - p), x ?? pct(p))}
+ <div class="actions"><span>${meta}</span><a class="action" href="${link("compare", a + "_" + h + "_" + v)}">Simulate ${arrow}</a></div>
+ ${line}
+ <div class="pair"><div>${final ? box : forecast}${final && !box ? forecast : ""}</div><div>${leaders}${final && box ? forecast : ""}${!final ? context : ""}</div></div>
+ ${final ? context : ""}${meetings(g)}
+ <div class="actions"><a href="https://www.espn.com/mens-college-basketball/game/_/gameId/${g[1]}">ESPN ↗</a></div>`;
+}
+
+function trends(id = "", mapMode = false) {
+  let selected = [...new Set(id.split("_").filter((t) => R.includes(t)))].slice(
+    0,
+    4,
+  );
+  if (!selected.length) selected = R.slice(0, mapMode ? 1 : 3);
+  if (mapMode) selected = selected.slice(0, 1);
+  const colors = ["#4c277b", "#c13727", "#00786e", "#a86b00"];
+  const weeks = extra?.weeks || [];
+  let week = weeks.length - 1;
+  main.innerHTML = `<h1>${mapMode ? "Offense × defense" : "Rank trends"}</h1>
+ <div class="controls"><a class="action" id="switchChart"></a><input id="lookup" type="search" autocomplete="off" aria-label="Find team" list="schools" placeholder="${mapMode ? "Find team" : "Compare teams"}"><datalist id="schools">${alphabetical()
+   .map((t) => '<option value="' + named(t) + '"></option>')
+   .join("")}</datalist>
+ ${mapMode ? '<select id="limit" aria-label="Rank range"><option value="400">All teams</option><option value="100">Top 100</option><option value="25">Top 25</option></select>' : ""}
+ <button id="reset">Reset</button></div>
+ <div class="paper sheet"><div id="legend"></div><div id="plot"></div><div id="cursor"></div></div>
+ <div id="numbers"></div>`;
+  const lookup = $("#lookup");
+  function choose(t) {
+    if (!t) return;
+    if (mapMode) {
+      selected = [t];
+      if (R.indexOf(t) >= +$("#limit").value) $("#limit").value = "400";
+    } else if (!selected.includes(t)) selected = [...selected.slice(0, 3), t];
+    lookup.value = "";
+    draw();
+  }
+  const exact = () =>
+    R.find((t) => T[t][0].toLowerCase() === lookup.value.trim().toLowerCase());
+  lookup.onchange = () => choose(exact());
+  lookup.oninput = (e) => {
+    if (!e.inputType || e.inputType === "insertReplacementText")
+      choose(exact());
+  };
+  lookup.onkeydown = (e) => {
+    if (e.key === "Enter" && lookup.value.trim())
+      choose(exact() || R.find((t) => search(t, lookup.value)));
+  };
+  if (mapMode)
+    $("#limit").onchange = () => {
+      if (R.indexOf(selected[0]) >= +$("#limit").value) selected = [R[0]];
+      draw();
+    };
+  $("#reset").onclick = () => {
+    selected = R.slice(0, mapMode ? 1 : 3);
+    week = weeks.length - 1;
+    lookup.value = "";
+    if (mapMode) $("#limit").value = "400";
+    draw();
+  };
+  function draw() {
+    const ids = selected.join("_");
+    history.replaceState(null, "", link(mapMode ? "map" : "trends", ids));
+    const swap = $("#switchChart");
+    swap.href = link(mapMode ? "trends" : "map", ids);
+    swap.innerHTML = (mapMode ? "Rank trends" : "Offense × defense") + arrow;
+    const plot = $("#plot"),
+      w = Math.max(230, plot.clientWidth),
+      h = w < 500 ? 290 : 360,
+      L = 38,
+      B = h - 36,
+      W = w - 54,
+      H = B - 22;
+    const text = (x, y, s, a = "middle") =>
+      `<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+    const line = (x, y, u, v, c = "#ded4c3") =>
+      `<path stroke="${c}" d="M${x} ${y}L${u} ${v}"/>`;
+    const dot = (x, y, r, c) =>
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+    let svg = "";
+    const rank = (i, t) => weeks[i][1].indexOf(+t) + 1;
+    const x = (i) => L + (W * i) / Math.max(1, weeks.length - 1);
+    const ticks = w < 500 ? 3 : 6;
+    const selection = $("#legend");
+    function legend() {
+      selection.innerHTML = selected
+        .map(
+          (t, j) =>
+            `<div style="--series:${colors[j]}">${team(t)}<b>#${mapMode ? R.indexOf(t) + 1 : rank(week, t)}</b>${!mapMode && selected.length > 1 ? '<button aria-label="Remove ' + named(t) + '" data-drop="' + t + '">×</button>' : ""}</div>`,
+        )
+        .join("");
+      selection.querySelectorAll("button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            selected = selected.filter((t) => t != b.dataset.drop);
+            draw();
+          }),
+      );
+    }
+    legend();
+    if (mapMode) {
+      const list = R.slice(0, +$("#limit").value);
+      const bounds = (j) => {
+        let vals = list.map((t) => T[t][j]);
+        return [
+          Math.floor(Math.min(...vals)) - 1,
+          Math.ceil(Math.max(...vals)) + 1,
+        ];
+      };
+      const [xmin, xmax] = bounds(3),
+        [ymin, ymax] = bounds(4);
+      const px = (t) => L + (W * (T[t][3] - xmin)) / (xmax - xmin),
+        py = (t) => 22 + (H * (T[t][4] - ymin)) / (ymax - ymin);
+      for (let i = 0; i <= ticks; i++) {
+        let u = L + (W * i) / ticks,
+          v = 22 + (H * i) / ticks;
+        svg +=
+          line(u, 22, u, B) +
+          line(L, v, L + W, v) +
+          text(u, B + 17, Math.round(xmin + (i * (xmax - xmin)) / ticks)) +
+          text(
+            L - 6,
+            v + 4,
+            Math.round(ymin + (i * (ymax - ymin)) / ticks),
+            "end",
+          );
+      }
+      svg +=
+        text(L, 13, "↑ Defense", "start") +
+        text(L + W, h - 2, "Offense →", "end");
+      const t = selected[0];
+      const mean = (j) => R.reduce((sum, k) => sum + T[k][j], 0) / R.length;
+      const cx = L + (W * (mean(3) - xmin)) / (xmax - xmin),
+        cy = 22 + (H * (mean(4) - ymin)) / (ymax - ymin);
+      if (cx > L && cx < L + W) svg += line(cx, 22, cx, B, "#a78c60");
+      if (cy > 22 && cy < B) svg += line(L, cy, L + W, cy, "#a78c60");
+      svg +=
+        list
+          .map((k) => dot(px(k), py(k), list.length > 100 ? 3 : 5, "#462e658c"))
+          .join("") +
+        dot(px(t), py(t), 10, colors[0]) +
+        dot(px(t), py(t), 6, "#ffde73") +
+        '<circle id="hoverDot" visibility="hidden" r="7" stroke="#c13727" fill="none" stroke-width="2"/>';
+      const nearest = (e) => {
+        const rect = plot.getBoundingClientRect();
+        const dist = (k) =>
+          Math.hypot(
+            px(k) - e.clientX + rect.left,
+            py(k) - e.clientY + rect.top,
+          );
+        return list.reduce((a, b) => (dist(a) < dist(b) ? a : b));
+      };
+      const read = (t) => {
+        $("#cursor").innerHTML =
+          `<b>${named(t)}</b> · OFF ${num(T[t][3])} · DEF ${num(T[t][4])}`;
+      };
+      read(t);
+      plot.onpointermove = (e) => {
+        if (e.pointerType === "mouse") {
+          const k = nearest(e),
+            mark = $("#hoverDot");
+          read(k);
+          mark.setAttribute("cx", px(k));
+          mark.setAttribute("cy", py(k));
+          mark.setAttribute("visibility", "visible");
+        }
+      };
+      plot.onpointerleave = () => {
+        read(t);
+        $("#hoverDot").setAttribute("visibility", "hidden");
+      };
+      plot.onclick = (e) => choose(nearest(e));
+      $("#numbers").innerHTML =
+        stats([
+          ["Offense", num(T[t][3])],
+          ["Defense", num(T[t][4])],
+          ["Net", sign(T[t][8])],
+          ["Pace", num(T[t][7])],
+        ]) +
+        '<div class="actions">Through ' +
+        day(D.through) +
+        '<a class="action" href="' +
+        link("team", t) +
+        '">Team report ' +
+        arrow +
+        "</a></div>";
+    } else {
+      const max = Math.max(
+        6,
+        ...weeks.flatMap((_, i) => selected.map((t) => rank(i, t))),
+      );
+      const step = Math.ceil((max - 1) / 5),
+        y = (n) => 22 + (H * (n - 1)) / (5 * step);
+      for (let j = 0; j <= 5; j++) {
+        const n = j * step + 1;
+        svg += line(L, y(n), L + W, y(n)) + text(L - 6, y(n) + 4, n, "end");
+      }
+      const take = Math.max(1, Math.ceil((weeks.length - 1) / ticks));
+      weeks.forEach(([d], i) => {
+        if ((weeks.length - 1 - i) % take === 0)
+          svg += text(
+            x(i),
+            B + 22,
+            day(d, false),
+            i === weeks.length - 1 ? "end" : "middle",
+          );
+      });
+      svg +=
+        '<path id="marker" stroke="#8e7330" stroke-dasharray="4 3" d="M0 15V' +
+        B +
+        '"/>';
+      selected.forEach((t, j) => {
+        svg +=
+          '<polyline fill="none" stroke="' +
+          colors[j] +
+          '" stroke-width="3" points="' +
+          weeks.map((_, i) => x(i) + "," + y(rank(i, t))).join(" ") +
+          '"/>' +
+          weeks.map((_, i) => dot(x(i), y(rank(i, t)), 4, colors[j])).join("");
+      });
+      $("#cursor").innerHTML =
+        '<span></span><input type="range" min="0" max="' +
+        (weeks.length - 1) +
+        '" value="' +
+        week +
+        '" aria-label="Week">';
+      const setWeek = (i) => {
+        week = i;
+        $("#cursor input").value = i;
+        $("#cursor span").textContent = day(weeks[i][0]);
+        $("#marker").setAttribute("transform", "translate(" + x(i) + " 0)");
+        selection
+          .querySelectorAll("b")
+          .forEach((b, j) => (b.textContent = "#" + rank(i, selected[j])));
+      };
+      $("#cursor input").oninput = (e) => setWeek(+e.target.value);
+      plot.onclick = (e) =>
+        setWeek(
+          Math.max(
+            0,
+            Math.min(
+              weeks.length - 1,
+              Math.round(
+                ((e.clientX - plot.getBoundingClientRect().left - L) / W) *
+                  (weeks.length - 1),
+              ),
+            ),
+          ),
+        );
+      $("#numbers").innerHTML = panel(
+        "Weekly ranks",
+        table(
+          ["Through", ...selected.map(abbr)],
+          weeks
+            .map(([d], i) => [
+              day(d, false),
+              ...selected.map((t) => {
+                let delta = i ? rank(i - 1, t) - rank(i, t) : 0;
+                return (
+                  rank(i, t) +
+                  (delta
+                    ? '<small class="' +
+                      (delta > 0 ? "up" : "down") +
+                      '">' +
+                      (delta > 0 ? " ↑" : " ↓") +
+                      Math.abs(delta) +
+                      "</small>"
+                    : "")
+                );
+              }),
+            ])
+            .reverse(),
+        ),
+      );
+      plot.sync = () => setWeek(week);
+    }
+    plot.innerHTML = `<svg role="img" aria-label="${mapMode ? "Adjusted offense and defense" : "Weekly rankings"}" width="100%" height="${h}">${svg}</svg>`;
+    plot.sync?.();
+  }
+  draw();
+  const watch = new ResizeObserver(() => {
+    if (
+      !main.contains(lookup) ||
+      !location.hash.startsWith(mapMode ? "#map" : "#trends")
+    )
+      watch.disconnect();
+    else draw();
+  });
+  watch.observe($("#plot"));
+}
+
 function compare(id = "") {
   const [one, two, venue] = id.split("_"),
     a = Object.hasOwn(T, one) ? one : R[0],
@@ -312,14 +834,26 @@ function compare(id = "") {
       [home, k] = D.weights;
     history.replaceState(null, "", link("compare", [a, b, v].join("_")));
     const p = 1 / (1 + Math.exp(-home * v - k * (T[b][8] - T[a][8])));
+    const [base, off, def, courtBonus, speed] = cache.points.weights;
+    const tempo = (t) =>
+      ((T[t][7] - 69) * (T[t][5] + T[t][6])) / (T[t][5] + T[t][6] + 5);
+    const project = (t, u, edge) =>
+      num(
+        base +
+          off * (T[t][3] - 104) +
+          def * (T[u][4] - 104) +
+          courtBonus * edge +
+          speed * (tempo(t) + tempo(u)),
+      );
     $("#result").innerHTML =
       a === b
         ? "<p>Choose different teams</p>"
         : duel(a, b, pct(1 - p), pct(p)) +
           `<div class="paper">${table(
-            ["Team", "Net", "Off", "Def", "Pace"],
+            ["Team", "Pts", "Net", "Off", "Def", "Pace"],
             [a, b].map((t) => [
               team(t),
+              project(t, t === a ? b : a, t === a ? -v : +v),
               sign(T[t][8]),
               ...[3, 4, 7].map((j) => num(T[t][j])),
             ]),
@@ -334,9 +868,9 @@ function compare(id = "") {
   draw();
 }
 async function model() {
-  const [d, selection] = await Promise.all(
-    ["audit.json", "selection.json"].map(async (path) =>
-      (await fetch(path)).json(),
+  const [d, selection, rotation, points] = await Promise.all(
+    ["audit.json", "selection.json", "rotation.json", "points.json"].map(
+      async (path) => (await fetch(path)).json(),
     ),
   );
   if (main.className !== "model") return;
@@ -371,9 +905,20 @@ async function model() {
  <details><summary>Method &amp; limitations</summary>
  <p>Net is opponent-adjusted offense minus defense per 100 possessions. Pace is possessions per 40 minutes. We count games with two conference IDs.</p>
  <p>We average both teams’ shot attempts minus offensive rebounds plus turnovers and 0.475 × free throw attempts. Missing boxes use 69 trips. Teams carry over 80% of their previous ratings relative to 104. We update after each game day.</p>
- <p>Win probability uses the net gap and home court. Neutral games have no home bonus. Injuries, transfers and betting lines are excluded. Locked forecasts are saved before game day. Replays use revised historical data.</p>
+ <p>Win probability uses the net gap and home court. Neutral games have no home bonus. Injuries, transfers and betting lines are excluded. Locked probabilities are saved before game day. Points use a separate regression and can favor a different side in close games. Scores and snapshots for the initial archive are reconstructions. Replays use revised historical data.</p>
  <p>Lower log loss and Brier scores indicate better probability estimates. The log loss gap against Elo was −0.0273. Against the points model it was −0.00011, with a 95% game-day bootstrap interval of −0.00094 to +0.00068 across 5,000 draws.</p>
  <a href="https://kenpom.com/blog/stats-explained/">Possession methodology ↗</a></details></div>
+ <h2>Rotation study · ${rotation.trials} trials</h2><div class="paper">
+ ${metrics({ "2019–25 · Current": rotation.validation.Production, "2019–25 · Candidate": rotation.validation[rotation.winner], "2026 · Current": rotation.diagnostic.Production, "2026 · Candidate": rotation.diagnostic[rotation.winner] })}
+ <details><summary>Candidate · research only</summary><p>${esc(rotation.winner)}. The candidate uses prior playing time, box scores and rest. Selected on 2019–25. The 2026 season is a repeat check. 2027 is excluded.</p><a href="https://github.com/heimweh17/court-lab/blob/main/analysis/rotation.md">Study ↗</a></details></div>
+ <h2>Projected points</h2><div class="paper">${table(
+   ["Mean error¹", "2019–25", "2026"],
+   Object.entries(points.mae).map(([k, r]) => [
+     k === "Court" ? "Ratings + court" : "+ Pace",
+     ...r.map((n) => n.toFixed(2)),
+   ]),
+ )}
+ <p>¹ Absolute points per team, including overtime. Each season uses earlier seasons only.</p></div>
  <h2>Annual validation</h2><div class="paper">${metrics(Object.fromEntries(Object.entries(d.years).slice(0, -1)))}</div>
  <h2>124 candidates</h2>
  <div class="controls"><select id="family" aria-label="Model family"><option value="">All models</option><option value="eff/">Efficiency</option><option value="points/">Points</option><option value="robust/">Capped efficiency</option><option value="Elo/">Elo</option><option value="other">Other models</option></select><select id="measure" aria-label="Metric"><option value="1">Log loss</option><option value="2">Brier</option><option value="3">Accuracy</option></select></div>
@@ -392,6 +937,8 @@ async function model() {
 }
 const pages = {
   rank,
+  trends,
+  map: (id) => trends(id, true),
   teams,
   team: report,
   scores,
@@ -443,12 +990,23 @@ async function route() {
     }
     if (short && id)
       history.replaceState(null, "", "#" + page + "/" + y + "/" + id);
+    if (page === "compare") {
+      cache.points ??= await (await fetch("points.json")).json();
+      if (token !== rev) return;
+    }
+    if (["game", "team", "trends"].includes(page)) {
+      const path = "details-" + y + ".json";
+      const detail = (cache[path] ??= await (await fetch(path)).json());
+      if (token !== rev) return;
+      extra = detail;
+    }
     season.value = Y = y;
     D = data;
     T = D.teams;
     G = D.games;
     R = Object.keys(T).sort((a, b) => T[b][8] - T[a][8]);
-    const active = { team: "teams", game: "scores" }[page] || page;
+    const active =
+      { map: "trends", team: "teams", game: "scores" }[page] || page;
     document.querySelectorAll("nav a").forEach((a) => {
       const key = a.hash.slice(1).split("/")[0];
       a.href = link(key);
@@ -457,7 +1015,7 @@ async function route() {
       else a.removeAttribute("aria-current");
     });
     $(".brand").href = link("rank");
-    season.disabled = page === "model";
+    $("footer a").href = link("model");
     main.className =
       { team: "school", scores: "schedule", game: "match", compare: "predict" }[
         page
@@ -488,7 +1046,7 @@ season.onchange = () => {
     "/" +
     season.value +
     "/" +
-    (["team", "compare"].includes(page) ? id || "" : "");
+    (["team", "trends", "map", "compare"].includes(page) ? id || "" : "");
 };
 $(".skip").onclick = (e) => {
   e.preventDefault();
