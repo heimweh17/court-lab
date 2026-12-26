@@ -1,0 +1,195 @@
+{
+  "columns": [
+    "consensus_root",
+    "consensus_points",
+    "consensus_log",
+    "ap_minus_coaches"
+  ],
+  "years": {
+    "2014": {
+      "opening": "2013-11-08",
+      "ap": null,
+      "coaches": null,
+      "games": 5508,
+      "affected": 0
+    },
+    "2015": {
+      "opening": "2014-11-14",
+      "ap": null,
+      "coaches": null,
+      "games": 5500,
+      "affected": 0
+    },
+    "2016": {
+      "opening": "2015-11-13",
+      "ap": null,
+      "coaches": null,
+      "games": 5469,
+      "affected": 0
+    },
+    "2017": {
+      "opening": "2016-11-11",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2017/types/2/weeks/1/rankings/1",
+        "date": "2016-10-31",
+        "sha256": "be1a8dc0166e6238d712c42b03acfd1bc443c62bcb58def6097394203021c512"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2017/types/2/weeks/1/rankings/2",
+        "date": null
+      },
+      "games": 5521,
+      "affected": 1409
+    },
+    "2018": {
+      "opening": "2017-11-10",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2018/types/2/weeks/1/rankings/1",
+        "date": "2017-11-01",
+        "sha256": "6138a8cc571605f3b31d763ee024bc0fe10023fba7e85f60595db71b134cc8fa"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2018/types/2/weeks/1/rankings/2",
+        "date": "2017-10-22",
+        "sha256": "cef61c5555d3096b6e33328d18bbf374a08c90a56165056308816085421745d5"
+      },
+      "games": 5539,
+      "affected": 1480
+    },
+    "2019": {
+      "opening": "2018-11-06",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2019/types/2/weeks/1/rankings/1",
+        "date": "2018-10-22",
+        "sha256": "74600e808b9c205fc6c75274db7015e029d790f932c71b69aafa6c4a7c901bf1"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2019/types/2/weeks/1/rankings/2",
+        "date": "2018-10-25",
+        "sha256": "5209385ff9b5d524e712f09f9501849645ee23efc03a021956d951acd3e80825"
+      },
+      "games": 5605,
+      "affected": 1517
+    },
+    "2020": {
+      "opening": "2019-11-05",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2020/types/2/weeks/1/rankings/1",
+        "date": "2019-10-21",
+        "sha256": "841f9567ec1ae750dc0e989c393d9f399e66d28712a8f4b6995fa14117fbeba8"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2020/types/2/weeks/1/rankings/2",
+        "date": "2019-10-24",
+        "sha256": "82694c4b090019e196a634c7fc09d7df40c2c86a6eb2407c805070788510d7ab"
+      },
+      "games": 5330,
+      "affected": 1377
+    },
+    "2021": {
+      "opening": "2020-11-25",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2021/types/2/weeks/1/rankings/1",
+        "date": "2020-11-09",
+        "sha256": "7f43a3210cb03e9f38fa181a0b8f1ce70898c0bf88eca2d94df6d59970f19af4"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2021/types/2/weeks/1/rankings/2",
+        "date": "2020-11-12",
+        "sha256": "9d006b78dd9dc2710370086fed5585b9a5dff162d3b5be12de49a85ed3441a1b"
+      },
+      "games": 3947,
+      "affected": 1150
+    },
+    "2022": {
+      "opening": "2021-11-09",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2022/types/2/weeks/1/rankings/1",
+        "date": "2021-10-18",
+        "sha256": "1d809663e68705f2e81533b97d18e69341a0cfa8b608c6bfcccf63638a5e9ea9"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2022/types/2/weeks/1/rankings/2",
+        "date": "2021-10-27",
+        "sha256": "53ac42557d1a0c44a4871326981cf81cf3e4edce79169a4722c1c5cc0b4f40bc"
+      },
+      "games": 5475,
+      "affected": 1478
+    },
+    "2023": {
+      "opening": "2022-11-07",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2023/types/2/weeks/1/rankings/1",
+        "date": "2022-10-17",
+        "sha256": "e50793d961072ef2a95828e5ba456d38366bff1f8cd51ebf093b5acabaf9f768"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2023/types/2/weeks/1/rankings/2",
+        "date": "2022-10-25",
+        "sha256": "e1e4a22f8562004b290bcbefade7a127e8db377a855d54fe95829b047dc4fe44"
+      },
+      "games": 5715,
+      "affected": 1434
+    },
+    "2024": {
+      "opening": "2023-11-06",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2024/types/2/weeks/1/rankings/1",
+        "date": "2023-10-16",
+        "sha256": "28b6d3ed1c0e00b8f5d25ef00e3f374a12fd6e43f7dda60fc01a66e072abef7f"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2024/types/2/weeks/1/rankings/2",
+        "date": "2023-10-16",
+        "sha256": "f59b38ebde7a552742db9343b9349665c92e3651be6aff437daeb3c185f50e2c"
+      },
+      "games": 5726,
+      "affected": 1380
+    },
+    "2025": {
+      "opening": "2024-11-04",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2025/types/2/weeks/1/rankings/1",
+        "date": "2024-10-14",
+        "sha256": "7272d0a536cb95a0b8cb70e2c874bb1808955a44bd14fb6fc27f56f3afb16330"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2025/types/2/weeks/1/rankings/2",
+        "date": "2024-10-23",
+        "sha256": "a9b195719b5cddccf0bbe38e9e5b1c0ebb8d00c0e512de6b8882a799f639564b"
+      },
+      "games": 5764,
+      "affected": 1562
+    },
+    "2026": {
+      "opening": "2025-11-03",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2026/types/2/weeks/1/rankings/1",
+        "date": "2025-10-13",
+        "sha256": "70f9de62fab070cb64d256f00772b92b63c0784b885b9aa85df68560156fa021"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2026/types/2/weeks/1/rankings/2",
+        "date": "2025-10-22",
+        "sha256": "148c08932a200a4c0ad34a2c601466d0a93eee95fba6c5af0e2c72a6cb7b7410"
+      },
+      "games": 5752,
+      "affected": 1292
+    },
+    "2027": {
+      "opening": "2026-11-01",
+      "ap": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/types/2/weeks/1/rankings/1",
+        "date": "2026-10-19",
+        "sha256": "97e57617857a2e221f7deeafa351e91213aae3e2ef9af001d298fca6787bf89e"
+      },
+      "coaches": {
+        "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/types/2/weeks/1/rankings/2",
+        "date": "2026-10-19",
+        "sha256": "24006be19241af85c8cb81635e2d222ad098488768db519aac0680daaaa149d9"
+      },
+      "games": 5471,
+      "affected": 1242
+    }
+  }
+}

@@ -49,6 +49,9 @@ def main():
         report["delta"] = paired(y, probs["production"], probs["candidate"], days)
         report["through"] = max(days)
         Path("analysis/live.json").write_text(json.dumps(report, indent=2) + "\n")
+    from shift_track import evaluate
+
+    evaluate(published["games"])
     if not pending and "--rebuild" not in sys.argv:
         print("No new pregame locks.")
         return
@@ -81,6 +84,9 @@ def main():
             raise ValueError("Historical source revision: " + name)
     d = inputs()
     lock(d, forecast(d, 2027, ledger["model"]), ledger["model"])
+    from shift_track import update
+
+    update(games)
 
 
 if __name__ == "__main__":

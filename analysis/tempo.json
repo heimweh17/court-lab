@@ -1,0 +1,39 @@
+{
+  "winner": "recent/1",
+  "mae": {
+    "original/tree": 13.246285,
+    "original/shallow": 13.244736,
+    "original/1": 13.246675,
+    "original/100": 13.391092,
+    "original/1000": 15.3687,
+    "original/discount": 13.610841,
+    "climate/tree": 13.238845,
+    "climate/shallow": 13.237874,
+    "climate/1": 13.24416,
+    "climate/100": 13.394651,
+    "climate/1000": 15.389191,
+    "climate/discount": 13.6272,
+    "regulation/tree": 13.248873,
+    "regulation/shallow": 13.248976,
+    "regulation/1": 13.260123,
+    "regulation/100": 13.413266,
+    "regulation/1000": 15.389745,
+    "regulation/discount": 13.636964,
+    "recent/tree": 13.213063,
+    "recent/shallow": 13.215684,
+    "recent/1": 13.208897,
+    "recent/100": 13.380157,
+    "recent/1000": 15.365006,
+    "recent/discount": 13.636995,
+    "all/tree": 13.212352,
+    "all/shallow": 13.216613,
+    "all/1": 13.209995,
+    "all/100": 13.39375,
+    "all/1000": 15.361395,
+    "all/discount": 13.662851
+  },
+  "diagnostic": {
+    "original/tree": 13.724495,
+    "recent/1": 13.666772
+  }
+}

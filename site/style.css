@@ -2121,3 +2121,574 @@ html {
     flex-basis: 100%;
   }
 }
+/* Team files and game books */
+:where(.school, .match) section,
+.dossier,
+.scorebook {
+  background: var(--ivory);
+  color: var(--ink-dark);
+  min-width: 0;
+  box-shadow: 0 4px 0 #100619;
+}
+:is(.school, .match) section {
+  margin-top: 22px;
+  align-self: start;
+}
+:is(.school, .match) section h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: var(--masthead);
+  margin: 0;
+  padding: 15px 20px;
+  font-size: 16px;
+  letter-spacing: 0.055em;
+  border-left: 5px solid var(--gold);
+}
+:is(.school, .match) section h2 small {
+  font: 600 13px var(--f-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cream);
+}
+:is(.school, .match) .paper {
+  padding: 10px 16px;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+:is(.school, .match) .sheet td {
+  padding-block: 13px;
+}
+:is(.school, .match) .sheet th {
+  font: 700 14px var(--f-ui);
+  padding-block: 12px;
+}
+.school .sheet td:nth-child(3):not(:last-child) {
+  text-align: right;
+}
+.school .pair:last-child section:nth-child(2) :is(th, td):nth-child(3) {
+  text-align: left;
+  padding-left: 7%;
+}
+.match .fine {
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 12px 8px 3px;
+}
+.dossier,
+.scorebook {
+  margin-top: 24px;
+}
+main.school .dossier .hero {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  align-items: center;
+  justify-items: start;
+  gap: 24px;
+  padding: 25px 36px;
+  border: none;
+  border-left: 8px solid var(--s);
+  background-image: none;
+  box-shadow: none;
+}
+main.school .dossier .hero:before {
+  content: none;
+}
+main.school .dossier .hero img {
+  grid-row: auto;
+  width: clamp(70px, 9vw, 118px);
+  height: clamp(70px, 9vw, 118px);
+  margin: 0;
+}
+main.school .dossier .hero h1 {
+  min-width: 0;
+  font-size: clamp(34px, 4.4vw, 65px);
+}
+main.school .dossier .hero span {
+  grid-column: auto;
+  justify-self: end;
+  border: 0;
+  padding: 0;
+  font-size: clamp(22px, 3.1vw, 46px);
+}
+.dossier .stats {
+  margin: 0;
+  box-shadow: none;
+  outline: none;
+  border: none;
+}
+.dossier .stats > div {
+  padding: 15px 24px;
+  outline: none;
+}
+.clubtools,
+.ticket,
+.gameday,
+.ticket > div,
+.clubtools a,
+.ticket span {
+  display: flex;
+  align-items: center;
+}
+.clubtools,
+.ticket {
+  padding: 10px 20px;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: #f4eddd;
+  font: 600 14px var(--f-ui);
+  border-top: 1px solid var(--line);
+}
+.clubtools > span {
+  margin-right: auto;
+  color: var(--muted);
+  font-weight: 400;
+}
+.clubtools a,
+.ticket span {
+  gap: 8px;
+}
+.clubtools a:not(.action),
+.ticket a:not(.action) {
+  padding: 9px 5px;
+  color: var(--masthead);
+}
+.clubtools a:not(.action):hover,
+.ticket a:not(.action):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.clubtools .action,
+.ticket .action {
+  box-shadow: 2px 2px var(--arena);
+  padding: 8px 14px;
+}
+.seasonlists {
+  align-items: start;
+}
+.pair > section:only-child {
+  grid-column: 1/-1;
+}
+.fixture,
+.meeting {
+  display: grid;
+  grid-template-columns: 60px 20px 28px minmax(0, 1fr) auto 18px;
+  gap: 10px;
+  align-items: center;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 20px;
+  font-size: 15px;
+}
+.fixture img,
+.meeting img {
+  width: 26px;
+  height: 26px;
+  transition: transform 0.16s;
+}
+.fixture time,
+.fixture small,
+.meeting span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.fixture strong {
+  white-space: nowrap;
+}
+.fixture b,
+.meeting b {
+  overflow-wrap: anywhere;
+}
+:is(.fixture, .meeting):is(:hover, :focus-visible) {
+  background: #fff1c3;
+  box-shadow: inset 4px 0 #b07825;
+  outline-offset: -3px;
+}
+:is(.fixture, .meeting):hover img {
+  transform: scale(1.13);
+}
+:is(.fixture, .meeting) svg {
+  color: var(--muted);
+  width: 16px;
+}
+.outcome {
+  display: inline-block;
+  font-size: 13px;
+  width: 21px;
+}
+.win {
+  color: #12634b;
+}
+.loss {
+  color: #9a273c;
+}
+.fixtures summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  color: var(--masthead);
+  padding: 13px;
+  background: #f6efdf;
+}
+.fixtures summary::-webkit-details-marker {
+  display: none;
+}
+.fixtures summary:hover {
+  background: #ffedb0;
+}
+.fixtures details:not([open]) span + span,
+.fixtures details[open] summary span:first-child {
+  display: none;
+}
+.fixtures summary:after {
+  content: " ＋";
+}
+.fixtures details[open] summary:after {
+  content: " −";
+}
+.gameday {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  background: var(--masthead);
+  color: var(--ivory);
+  font: 600 15px var(--f-ui);
+  padding: 14px 22px;
+}
+.gameday > div {
+  text-align: right;
+}
+.gameday a {
+  justify-self: start;
+}
+.gameday a:hover {
+  color: var(--gold);
+}
+.match .gameday h1 {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  outline: 0;
+  color: var(--gold);
+  font: 22px var(--f-cond);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.match .gameday h1:after,
+.match .gameday h1:before {
+  display: none;
+}
+.event {
+  padding: 9px 16px;
+  font-size: 14px;
+  text-align: center;
+}
+.scorebook .duel,
+.predict .duel {
+  border: 0;
+  box-shadow: none;
+}
+.duel:after {
+  display: none;
+}
+.duel .rival {
+  background-image: none;
+  min-height: 0;
+  padding: 26px 16px;
+  gap: 9px;
+}
+.duel .rival:before {
+  border: 1px dashed var(--s);
+  inset: 10px;
+  opacity: 0.48;
+}
+.duel .rival img {
+  width: clamp(74px, 7vw, 100px);
+  height: clamp(74px, 7vw, 100px);
+}
+.duel .rival b {
+  font-size: clamp(25px, 2.45vw, 36px);
+}
+.duel .rival strong {
+  font-size: clamp(44px, 5vw, 72px);
+  padding-top: 6px;
+  border-top-width: 2px;
+}
+.ticket > div {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.ticket span svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.ticket > div:last-child {
+  margin-left: auto;
+}
+.meeting {
+  grid-template-columns: 1fr 1fr 1fr 1fr 18px;
+}
+.meeting b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+.meeting .winner {
+  font-weight: 750;
+}
+.match .vacant {
+  display: flex;
+  align-items: center;
+  background: var(--cream);
+  flex-wrap: wrap;
+}
+.vacant span {
+  padding: 14px 20px;
+  color: var(--muted);
+  font-size: 15px;
+}
+@media (max-width: 850px) {
+  .seasonlists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .fixture {
+    padding: 10px;
+    gap: 5px;
+    grid-template-columns: 47px 17px 21px minmax(0, 1fr) auto 14px;
+    font-size: 14px;
+  }
+  .fixture img {
+    width: 21px;
+    height: 21px;
+  }
+  .clubtools,
+  .ticket {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .clubtools > span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .seasonlists {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  main.school .dossier .hero {
+    padding: 18px 14px;
+    gap: 12px;
+  }
+  main.school .dossier .hero img {
+    width: 56px;
+    height: 56px;
+  }
+  main.school .dossier .hero h1 {
+    font-size: 28px;
+  }
+  main.school .dossier .hero h1 small {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  main.school .dossier .hero span {
+    font-size: 18px;
+  }
+  .dossier .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .dossier .stats > div {
+    padding: 12px 3px;
+    text-align: center;
+    border: none;
+  }
+  .dossier .stats small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .dossier .stats b {
+    font-size: 17px;
+  }
+  .clubtools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 6px;
+    font-size: 13px;
+  }
+  .clubtools .action {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .clubtools a:not(.action) {
+    padding: 8px 0;
+    gap: 4px;
+  }
+  .clubtools a svg {
+    width: 15px;
+  }
+  .scorebook,
+  .dossier,
+  :is(.school, .match) section {
+    margin-top: 14px;
+  }
+  :is(.school, .match) section h2 {
+    font-size: 14px;
+    padding: 12px;
+  }
+  :is(.school, .match) .paper {
+    padding: 4px 9px;
+  }
+  .gameday {
+    font-size: 12px;
+    gap: 6px;
+    padding: 12px 10px;
+  }
+  .match .gameday h1 {
+    font-size: 17px;
+  }
+  .duel .rival {
+    padding: 18px 10px;
+    gap: 8px;
+  }
+  .duel .rival:before {
+    inset: 6px;
+  }
+  .duel .rival img {
+    width: 58px;
+    height: 58px;
+  }
+  .duel .rival strong {
+    font-size: clamp(27px, 7.6vw, 42px);
+  }
+  .duel .rival b {
+    font-size: clamp(18px, 4.6vw, 24px);
+  }
+  .ticket > div {
+    gap: 10px 14px;
+    font-size: 13px;
+  }
+  .ticket > div:first-child span:nth-child(2) {
+    order: 5;
+    flex-basis: 100%;
+  }
+  .ticket > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .fixture {
+    min-height: 51px;
+  }
+  .meeting {
+    grid-template-columns: minmax(0, 1fr) auto auto 14px;
+    gap: 4px 12px;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .meeting span {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .meeting b,
+  .meeting svg {
+    grid-row: 1/3;
+  }
+  .meeting img {
+    display: none;
+  }
+  .match .vacant h2 {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .fixture {
+    grid-template-columns: 45px 16px 18px minmax(0, 1fr) auto 12px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .fixture img {
+    width: 18px;
+  }
+  .clubtools a:not(.action) svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fixture:hover img,
+  .meeting:hover img {
+    transform: none;
+  }
+}
+
+.projection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f4eddd;
+  margin: 9px 0 14px;
+  padding: 13px 0;
+}
+.projection > div {
+  display: grid;
+  text-align: center;
+  gap: 4px;
+}
+.projection > div + div {
+  border-left: 1px solid var(--line);
+}
+.projection span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.projection b {
+  font: 24px var(--f-slab);
+}
+main.school .dossier .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(48%, 490px);
+  pointer-events: none;
+  opacity: 0.14;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 240' fill='none' stroke='white' stroke-width='2'%3E%3Cg transform='translate(506 120) rotate(-18)'%3E%3Cpath d='M0 -192H-93A197 197 0 0 0 -93 192H0M0 -65H-165V65H0'/%3E%3Ccircle cx='-165' r='65'/%3E%3Cpath d='M-55 -36v72M-58 0a12 12 0 1 0 -24 0a12 12 0 1 0 24 0M-68 -38a38 38 0 1 0 0 76'/%3E%3C/g%3E%3C/svg%3E")
+    right center/cover no-repeat;
+}
+main.school .dossier .hero span {
+  background: none;
+}
+@media (max-width: 600px) {
+  .projection span {
+    font-size: 12px;
+  }
+  .projection b {
+    font-size: 19px;
+  }
+  .projection {
+    padding: 10px 0;
+  }
+}
+@media (min-width: 851px) {
+  .match .pair:has(.projection) section {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .match .pair:has(.projection) .sheet {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .match .projection {
+    flex: 1;
+    align-items: center;
+  }
+}

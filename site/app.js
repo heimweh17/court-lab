@@ -243,17 +243,45 @@ function report(id) {
   const gs = G.filter((g) => g[2] == id || g[3] == id),
     done = gs.filter((g) => g[5] != null).reverse(),
     up = gs.filter((g) => g[5] == null);
-  main.innerHTML = `<div class="hero" ${paint(id)}><em aria-hidden="true">${String(r).padStart(2, "0")}</em>${crest(id, false)}<h1><small>#${r}</small>${named(id)}</h1><span>${w}–${l}</span></div>
- ${stats([
-   ["Net", sign(s)],
-   ["Offense", num(o)],
-   ["Defense", num(d)],
-   ["Pace", num(pace)],
- ])}
- <div class="actions">Through ${day(D.through)}<a class="action" href="${link("compare", id)}">Predict ${arrow}</a></div>
- ${profile(id, done)}
- ${up.length ? "<h2>Upcoming</h2>" + cards(up) : ""}${done.length ? "<h2>Results</h2>" + cards(done) : ""}`;
+  const reportKey = Y + "/" + id;
+  function fixtures(list, final) {
+    if (!list.length) return "";
+    const title = final ? "Results" : "Upcoming";
+    const key = reportKey + "/" + title;
+    const rows = list.map((g) => {
+      const [d, i, h, a, v, x, z, p] = g,
+        home = h == id,
+        opp = home ? a : h;
+      const [us, them] = home ? [x, z] : [z, x];
+      const value = final
+        ? `<span class="outcome ${us > them ? "win" : "loss"}">${us > them ? "W" : "L"}</span> ${us}–${them}`
+        : p == null
+          ? "—"
+          : pct(home ? p : 1 - p);
+      return `<a class="fixture" href="${link("game", i)}"><time datetime="${d}">${day(d, false)}</time><small>${!v ? "N" : home ? "vs" : "@"}</small>${crest(opp)}<b>${named(opp)}</b><strong>${value}</strong>${arrow}</a>`;
+    });
+    return `<section class="fixtures"><h2>${title}<small>${final ? "Score" : "Win %"}</small></h2>${rows.slice(0, 3).join("")}${list.length > 3 ? `<details data-list="${key}" ${openLists.has(key) ? "open" : ""}><summary><span>${final ? "All results" : "All upcoming games"} (${list.length})</span><span>Show less</span></summary>${rows.slice(3).join("")}</details>` : ""}</section>`;
+  }
+  main.innerHTML = `<div class="dossier">
+  <div class="hero" ${paint(id)}>${crest(id, false)}<h1><small>#${r}</small>${named(id)}</h1><span>${w}–${l}</span></div>
+  ${stats([
+    ["Net", sign(s)],
+    ["Offense", num(o)],
+    ["Defense", num(d)],
+    ["Pace", num(pace)],
+  ])}
+  <div class="clubtools"><span>Through ${day(D.through)}</span><a href="${link("trends", id)}">${icon("M3 17l6-6 4 3 8-9M15 5h6v6")} Rank history</a><a href="${link("map", id)}">${icon("M3 3v18h18M8 15h.1M12 8h.1M17 12h.1M20 4h.1")} Offense × defense</a><a class="action" href="${link("compare", id)}">Predict ${arrow}</a></div></div>
+  <div class="pair seasonlists">${fixtures(done, true)}${fixtures(up, false)}</div>
+  ${profile(id, done)}`;
+  main.querySelectorAll("[data-list]").forEach(
+    (el) =>
+      (el.ontoggle = () => {
+        if (el.open) openLists.add(el.dataset.list);
+        else openLists.delete(el.dataset.list);
+      }),
+  );
 }
+const openLists = new Set();
 function duel(a, h, first, second) {
   return (
     '<div class="duel">' +
@@ -270,11 +298,12 @@ function duel(a, h, first, second) {
   );
 }
 let extra;
-const panel = (title, html) =>
+const panel = (title, html, note = "") =>
   "<section><h2>" +
   title +
   '</h2><div class="paper sheet">' +
   html +
+  (note ? "<p class=fine>" + note + "</p>" : "") +
   "</div></section>";
 const abbr = (t) => esc(T[t][1]);
 const label = (t) =>
@@ -300,42 +329,31 @@ function profile(id, done) {
       ? num(values.reduce((a, b) => a + b) / values.length)
       : "—";
   };
-  const form = done
-    .slice(0, 5)
-    .reverse()
-    .map((g) => {
-      let win = (g[2] == id) === g[5] > g[6];
-      return `<a class="result ${win ? "won" : ""}" href="${link("game", g[1])}" title="${day(g[0])} · ${abbr(g[3])} ${g[6]}–${g[5]} ${abbr(g[2])}">${win ? "W" : "L"}</a>`;
-    })
-    .join("");
-  const tabs = `<div class="actions"><div class="form">${form}</div><a href="${link("trends", id)}">Rank history ${arrow}</a><a href="${link("map", id)}">Offense × defense ${arrow}</a></div>`;
-  if (!done.length) return tabs;
+  if (!done.length) return "";
   const splits = [
     ["Home", done.filter((g) => g[4] && g[2] == id)],
     ["Away", done.filter((g) => g[4] && g[3] == id)],
     ["Neutral", done.filter((g) => !g[4])],
     ["Last 10", done.slice(0, 10)],
   ];
-  return (
-    tabs +
-    `<div class="pair">${panel(
-      "Record",
-      table(
-        ["Court", "W–L", "For", "Against"],
-        splits.map(([k, list]) => [
-          k,
-          record(list, id),
-          ...[0, 1].map((i) =>
-            list.length
-              ? num(
-                  list.reduce((s, g) => s + g[g[2] == id ? 5 + i : 6 - i], 0) /
-                    list.length,
-                )
-              : "—",
-          ),
-        ]),
-      ),
-    )}
+  return `<div class="pair">${panel(
+    "Record",
+    table(
+      ["Court", "W–L", "For", "Against"],
+      splits.map(([k, list]) => [
+        k,
+        record(list, id),
+        ...[0, 1].map((i) =>
+          list.length
+            ? num(
+                list.reduce((s, g) => s + g[g[2] == id ? 5 + i : 6 - i], 0) /
+                  list.length,
+              )
+            : "—",
+        ),
+      ]),
+    ),
+  )}
  ${panel(
    "Per game",
    table(
@@ -347,8 +365,7 @@ function profile(id, done) {
        ["Steals", agg(10), "Blocks", agg(11)],
      ],
    ),
- )}</div>`
-  );
+ )}</div>`;
 }
 function meetings(g) {
   const [d, , h, a] = g;
@@ -358,18 +375,22 @@ function meetings(g) {
       ([, dt, , u, w]) => dt < d && ((h == u && a == w) || (a == u && h == w)),
     )
     .reverse();
+  const heading = "<h2>Previous meetings</h2>";
   if (!list.length)
-    return '<h2>Previous meetings</h2><p class="empty">None since 2021–22</p>';
-  const rows = list.map(([y, date, i, t, b, v, x, z]) => [
-    `<a href="${+y >= 2026 ? "#game/" + y + "/" + i : "https://www.espn.com/mens-college-basketball/game/_/gameId/" + i}">${day(date)}</a>`,
-    v ? abbr(t) : "Neutral",
-    a == t ? x : z,
-    h == t ? x : z,
-  ]);
-  return panel(
-    "Previous meetings",
-    table(["Date", "Home", abbr(a), abbr(h)], rows),
-  );
+    return (
+      '<section class="series vacant">' +
+      heading +
+      "<span>No meetings since 2021–22</span></section>"
+    );
+  return `<section class="series">${heading}${list
+    .map(([y, date, i, t, b, v, x, z]) => {
+      const local = +y >= 2026;
+      const href = local
+        ? "#game/" + y + "/" + i
+        : "https://www.espn.com/mens-college-basketball/game/_/gameId/" + i;
+      return `<a class="meeting" href="${href}"><time datetime="${date}">${day(date)}</time><span>${v ? "at " + abbr(t) : "Neutral"}</span><b class="${z > x ? "winner" : ""}">${crest(b)}${abbr(b)} ${z}</b><b class="${x > z ? "winner" : ""}">${crest(t)}${abbr(t)} ${x}</b>${local ? arrow : icon("M5 19L19 5M6 5h13v13")}</a>`;
+    })
+    .join("")}</section>`;
 }
 function center(id) {
   const g = G.find((r) => r[1] == id);
@@ -397,15 +418,20 @@ function center(id) {
       }) + " ET"
     : "";
   const meta = [
-    tip,
-    venue,
-    city,
-    tv,
-    crowd ? crowd.toLocaleString("en-US") + " fans" : "",
+    [tip, "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2"],
+    [
+      [venue, city].filter(Boolean).join(" · "),
+      "M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    ],
+    [tv, "M3 5h18v13H3zM8 21h8"],
+    [
+      crowd ? crowd.toLocaleString("en-US") + " fans" : "",
+      "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0",
+    ],
   ]
-    .filter(Boolean)
-    .map(esc)
-    .join(" · ");
+    .filter(([text]) => text)
+    .map(([text, path]) => "<span>" + icon(path) + esc(text) + "</span>")
+    .join("");
   const line = periods.length
     ? panel(
         "Scoring",
@@ -424,8 +450,8 @@ function center(id) {
         ),
       )
     : "";
-  const balance = (name, rows) =>
-    panel(name, table(["", label(a), label(h)], rows));
+  const balance = (name, rows, note, body = "") =>
+    panel(name, table(["", label(a), label(h)], rows) + body, note);
   const box = boxes.every(Boolean)
     ? balance(
         "Team stats",
@@ -507,29 +533,42 @@ function center(id) {
   const forecast =
     p == null
       ? ""
-      : balance("Forecast", [
-          ["Win", pct(1 - p), pct(p)],
-          ["Points", ...projected.map(num)],
+      : balance(
+          "Forecast",
           [
-            "Margin",
-            sign(projected[0] - projected[1]),
-            sign(projected[1] - projected[0]),
+            ["Win", pct(1 - p), pct(p)],
+            ["Points", ...projected.map(num)],
+            [
+              "Margin",
+              sign(projected[0] - projected[1]),
+              sign(projected[1] - projected[0]),
+            ],
           ],
-        ]) +
-        '<p class="fine">' +
-        note +
-        "</p>";
-  const context =
-    balance(final ? "Pregame snapshot" : "Snapshot", rows) +
-    '<p class="fine">¹ Pace adjusted toward 69 possessions.</p>';
-  main.innerHTML = `<h1>${final ? "Final" + (periods[0]?.length > 2 ? " · " + (periods[0].length === 3 ? "OT" : periods[0].length - 2 + "OT") : "") : stamp ? "Locked" : "Matchup"}</h1>
- <div class="actions"><a href="${link("scores", d)}">← ${day(d)}</a><span>${[esc(event), v ? named(h) + " · Home" : "Neutral court"].filter(Boolean).join(" · ")}</span></div>
- ${duel(a, h, z ?? pct(p == null ? null : 1 - p), x ?? pct(p))}
- <div class="actions"><span>${meta}</span><a class="action" href="${link("compare", a + "_" + h + "_" + v)}">Simulate ${arrow}</a></div>
- ${line}
- <div class="pair"><div>${final ? box : forecast}${final && !box ? forecast : ""}</div><div>${leaders}${final && box ? forecast : ""}${!final ? context : ""}</div></div>
- ${final ? context : ""}${meetings(g)}
- <div class="actions"><a href="https://www.espn.com/mens-college-basketball/game/_/gameId/${g[1]}">ESPN ↗</a></div>`;
+          note,
+          `<div class="projection"><div><span>Total points</span><b>${num(projected[0] + projected[1])}</b></div><div><span>Est. possessions</span><b>${num((A[5] + H[5]) / 2)}</b></div></div>`,
+        );
+  const context = balance(
+    final ? "Pregame snapshot" : "Snapshot",
+    rows,
+    "¹ Pace adjusted toward 69 possessions.",
+  );
+  const status = final
+    ? "Final" +
+      (periods[0]?.length > 2
+        ? " · " +
+          (periods[0].length === 3 ? "OT" : periods[0].length - 2 + "OT")
+        : "")
+    : stamp
+      ? "Locked"
+      : "Matchup";
+  main.innerHTML = `<div class="scorebook">
+    <div class="gameday"><a href="${link("scores", d)}">← ${day(d)}</a><h1>${status}</h1><div>${v ? abbr(h) + " · Home" : "Neutral court"}</div></div>
+    ${event ? '<div class="event">' + esc(event) + "</div>" : ""}
+    ${duel(a, h, z ?? pct(p == null ? null : 1 - p), x ?? pct(p))}
+    <div class="ticket"><div>${meta}</div><div><a href="https://www.espn.com/mens-college-basketball/game/_/gameId/${g[1]}">ESPN ↗</a><a class="action" href="${link("compare", a + "_" + h + "_" + v)}">Simulate ${arrow}</a></div></div></div>
+    ${line}
+    ${final ? '<div class="pair">' + box + leaders + "</div>" : ""}
+    <div class="pair">${forecast}${context}</div>${meetings(g)}`;
 }
 
 function trends(id = "", mapMode = false) {
@@ -925,6 +964,9 @@ async function model() {
    ]),
  )}
  <a href="https://github.com/heimweh17/court-lab/blob/main/analysis/CHALLENGE.md">Study ↗</a></details></div>
+ <h2>Rotation &amp; preseason polls</h2><div class="paper">
+ ${metrics({ "2019–25 · Blend": [37562, 0.529059, 0.178705, 0.724908], "2019–25 · + Rotation shift": [37562, 0.528432, 0.178439, 0.72608], "2019–25 · + Polls": [37562, 0.528306, 0.178414, 0.726319], "2026 · Combined": [5752, 0.519489, 0.175992, 0.727051] })}
+ <details><summary>162 configurations · Research only</summary><p>Recent playing time, preseason votes and scoring pace. The 2026 season is a repeat check. The 2027 season is excluded from selection.</p><a href="https://github.com/heimweh17/court-lab/blob/main/analysis/REFINEMENT.md">Study ↗</a></details></div>
  <h2>Rotation study · ${rotation.trials} trials</h2><div class="paper">
  ${metrics({ "2019–25 · Current": rotation.validation.Production, "2019–25 · Candidate": rotation.validation[rotation.winner], "2026 · Current": rotation.diagnostic.Production, "2026 · Candidate": rotation.diagnostic[rotation.winner] })}
  <details><summary>Candidate · research only</summary><p>${esc(rotation.winner)}. The candidate uses prior playing time, box scores and rest. Selected on 2019–25. The 2026 season is a repeat check. 2027 is excluded.</p><a href="https://github.com/heimweh17/court-lab/blob/main/analysis/rotation.md">Study ↗</a></details></div>
