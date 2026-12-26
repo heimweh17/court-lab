@@ -108,6 +108,8 @@ def rotations(rows):
                     result[idx] = h - a
                     both += 1
             for idx, (_, _, i, h, a, v, x, z, _) in batch:
+                if x is None:
+                    continue
                 for team, score in ((h, x), (a, z)):
                     counts[team] += 1
                     data = boxes.get((i, team), [])
@@ -125,7 +127,7 @@ def rotations(rows):
                         line[1] += p
                         line[2] += value
         if year >= 2016:
-            srs = prior_rating([g for _, g in games])
+            srs = prior_rating([g for _, g in games if g[6] is not None])
             ratings = {}
             for t in sorted(current):
                 for player, stats in current[t].items():

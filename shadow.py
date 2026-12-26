@@ -1,0 +1,87 @@
+"""Prospective research ledger. Never edits production forecasts or re-selects models."""
+
+import hashlib
+import json
+import sys
+from datetime import date, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from verify import inventory
+
+
+def read(path):
+    return json.loads(Path(path).read_text())
+
+
+def main():
+    published = read("site/2027.json")
+    ledger = read("analysis/shadow.json")
+    pending = False
+    results = []
+    today = datetime.now(ZoneInfo("America/New_York")).date()
+    for day, i, h, a, v, x, z, p, stamp, _ in published["games"]:
+        if not stamp:
+            continue
+        key = f"{i}/{day}/{h}/{a}/{v}"
+        saved = ledger["records"].get(key)
+        if not saved:
+            pending |= x is None and date.fromisoformat(day) > today
+        elif x is not None:
+            assert saved["production"] == p
+            assert datetime.fromisoformat(saved["asof"]).astimezone(
+                ZoneInfo("America/New_York")
+            ).date() < date.fromisoformat(day)
+            results.append((day, x, z, saved))
+    if results:
+        import numpy as np
+
+        from paired import paired
+        from study import metrics
+
+        days, x, z, records = zip(*results)
+        y = np.array(x) > np.array(z)
+        probs = {
+            k: np.array([r[k] for r in records])
+            for k in ("production", "rotation", "candidate")
+        }
+        report = {k: metrics(y, q) for k, q in probs.items()}
+        report["delta"] = paired(y, probs["production"], probs["candidate"], days)
+        report["through"] = max(days)
+        Path("analysis/live.json").write_text(json.dumps(report, indent=2) + "\n")
+    if not pending and "--rebuild" not in sys.argv:
+        print("No new pregame locks.")
+        return
+    if inventory() != read("site/sources.json"):
+        raise RuntimeError("The schedule or team boxes do not match the published run.")
+    import numpy as np
+
+    from challenge import inputs
+    from context_features import places, ratings, schedule
+    from forward_check import forecast, lock
+    from possessions import build
+    from prepare_trials import prepare
+    from study import load
+
+    prepare()
+    _, games = load(2027)
+    np.savez(
+        "cache/context.npz",
+        geo=schedule(games, places()),
+        ratings=ratings(games),
+        ids=[g[2] for g in games],
+    )
+    build()
+    for name, expected in read("analysis/research-inputs.json").items():
+        if (
+            "2027" not in name
+            and hashlib.sha256((Path("cache") / name).read_bytes()).hexdigest()
+            != expected
+        ):
+            raise ValueError("Historical source revision: " + name)
+    d = inputs()
+    lock(d, forecast(d, 2027, ledger["model"]), ledger["model"])
+
+
+if __name__ == "__main__":
+    main()

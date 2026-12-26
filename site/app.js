@@ -868,10 +868,14 @@ function compare(id = "") {
   draw();
 }
 async function model() {
-  const [d, selection, rotation, points] = await Promise.all(
-    ["audit.json", "selection.json", "rotation.json", "points.json"].map(
-      async (path) => (await fetch(path)).json(),
-    ),
+  const [d, selection, rotation, points, experiment] = await Promise.all(
+    [
+      "audit.json",
+      "selection.json",
+      "rotation.json",
+      "points.json",
+      "experiment.json",
+    ].map(async (path) => (await fetch(path)).json()),
   );
   if (main.className !== "model") return;
   const metrics = (obj) =>
@@ -908,6 +912,19 @@ async function model() {
  <p>Win probability uses the net gap and home court. Neutral games have no home bonus. Injuries, transfers and betting lines are excluded. Locked probabilities are saved before game day. Points use a separate regression and can favor a different side in close games. Scores and snapshots for the initial archive are reconstructions. Replays use revised historical data.</p>
  <p>Lower log loss and Brier scores indicate better probability estimates. The log loss gap against Elo was −0.0273. Against the points model it was −0.00011, with a 95% game-day bootstrap interval of −0.00094 to +0.00068 across 5,000 draws.</p>
  <a href="https://kenpom.com/blog/stats-explained/">Possession methodology ↗</a></details></div>
+ <h2>New model · Replay</h2><div class="paper">
+ ${metrics({ "2025–26 · Current": experiment[2026].current, "2025–26 · Candidate": experiment[2026].candidate, "2026–27 · Current": experiment[2027].current, "2026–27 · Candidate": experiment[2027].candidate })}
+ <details><summary>Through Dec 23, 2026 · Research only</summary>
+ <p>265 win forecasts compared on 2019–25. The selected blend adds shot profiles, travel and opponent adjustments. Current-season results are historical reconstructions.</p>
+ ${table(
+   ["2026–27 · MAE", "Current", "Candidate"],
+   ["Margin", "Total", "Team points"].map((s, i) => [
+     s,
+     experiment[2027].old_error[i].toFixed(2),
+     experiment[2027].new_error[i].toFixed(2),
+   ]),
+ )}
+ <a href="https://github.com/heimweh17/court-lab/blob/main/analysis/CHALLENGE.md">Study ↗</a></details></div>
  <h2>Rotation study · ${rotation.trials} trials</h2><div class="paper">
  ${metrics({ "2019–25 · Current": rotation.validation.Production, "2019–25 · Candidate": rotation.validation[rotation.winner], "2026 · Current": rotation.diagnostic.Production, "2026 · Candidate": rotation.diagnostic[rotation.winner] })}
  <details><summary>Candidate · research only</summary><p>${esc(rotation.winner)}. The candidate uses prior playing time, box scores and rest. Selected on 2019–25. The 2026 season is a repeat check. 2027 is excluded.</p><a href="https://github.com/heimweh17/court-lab/blob/main/analysis/rotation.md">Study ↗</a></details></div>

@@ -1,0 +1,47 @@
+name: Prospective model comparison
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Daily basketball refresh']
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: write
+concurrency:
+  group: research-shadow
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/cache@v4
+        id: historical
+        with:
+          path: |
+            cache/*.parquet
+            cache/pbp/*.parquet
+            cache/places.zip
+            !cache/*2027.parquet
+            !cache/pbp/*2027.parquet
+          key: basketball-inputs-${{ hashFiles('analysis/research-inputs.json') }}
+      - run: |
+          pip install -r requirements.txt
+          python fetch.py 2027
+          python shadow.py 2027 ${{ steps.historical.outputs.cache-hit != 'true' && '--rebuild' || '' }}
+      - run: |
+          git add analysis/shadow.json
+          if test -f analysis/live.json; then git add analysis/live.json; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Archive prospective basketball predictions and paired results'
+          git push origin HEAD:main
