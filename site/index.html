@@ -1,40 +1,18 @@
 <!doctype html>
-<html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Court Lab · College basketball</title>
-  <link rel="stylesheet" href="style.css" />
-  <header>
-    <div>
-      <a class="brand" href="#rank"
-        ><svg width="36" height="36" viewBox="0 0 40 40">
-          <circle cx="20" cy="20" r="19" fill="#ff783f" />
-          <path
-            stroke="#132c4a"
-            stroke-width="2"
-            fill="none"
-            d="M1 20H39M20 1V39M7 6Q30 20 7 34M33 6Q10 20 33 34"
-            transform="rotate(-32 20 20)"
-          /></svg
-        >Court Lab</a
-      >
-      <nav>
-        <a href="#rank">Rankings</a><a href="#scores">Schedule</a
-        ><a href="#compare">Predict</a><a href="#model">Model</a>
-      </nav>
-      <select id="season" aria-label="Season">
-        <option value="2027">2026–27</option>
-        <option value="2026">2025–26</option>
-      </select>
-    </div>
-  </header>
-  <main>Loading season…</main>
-  <footer>
-    Men’s Division I basketball · Games between tracked teams only ·
-    <a href="https://github.com/sportsdataverse/hoopR-mbb-data"
-      >SportsDataverse / ESPN</a
-    >
-  </footer>
-  <script src="app.js"></script>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#301942">
+<meta name="description" content="Men’s Division I basketball rankings, game forecasts and scores from Court Lab.">
+<title>Court Lab · College basketball</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="#rank"><img width="32" height="32" src="logo.svg" alt="">Court Lab</a>
+<nav aria-label="Main"><a href="#rank">Rankings</a><a href="#teams">Teams</a><a href="#scores">Schedule</a><a href="#compare">Predict</a><a href="#model">Model</a></nav>
+<select id="season" aria-label="Season"><option value="2027">2026–27</option><option value="2026">2025–26</option></select>
+</header>
+<main id="content" tabindex="-1"><p>Loading…</p></main>
+<footer>Men’s Division I · <a href="https://github.com/sportsdataverse/hoopR-mbb-data">SportsDataverse / ESPN</a> · <a href="https://github.com/heimweh17/court-lab">GitHub</a></footer>
+<script src="app.js"></script>
+</body></html>

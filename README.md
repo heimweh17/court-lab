@@ -46,3 +46,9 @@ python crosscheck.py
 
 [模型研究报告](analysis/REPORT.md) · [全部验证结果](site/selection.json) · [留出集及校准分箱](site/audit.json) · [正式模型](production.json)
 
+
+## Varsity 界面
+
+首页冠军旗展示所选赛季净效率前五。球队目录为 `#teams/2027/`。赛程搜索覆盖所选赛季，清空查询后回到当前比赛日。模拟链接如 `#compare/2027/150_248_0`，最后一项分别以 -1、0、1 表示第一队主场、中立场和第二队主场。模拟器使用所选赛季的最新评级，单场页保留已锁定或回放概率。
+
+`site/logos/` 按 ESPN 球队 ID 保存校队标识，来源为原始技术统计中的 ESPN CDN 球队图标。各校标识归各自权利人所有。新增球队需补充对应 PNG，缺图时页面保留校名。Graduate 与 Anton 随站点本地加载，授权文本位于 `site/fonts/`。运行 `python offline.py` 会把队标、字体和数据嵌入单文件。
