@@ -19,7 +19,7 @@ def loss(name):
     return np.logaddexp(0, logit) - target[~train] * logit
 
 
-s = json.loads(Path("analysis/selection.json").read_text())
+s = json.loads(Path("site/selection.json").read_text())
 best = loss(s["winner"])
 report = {}
 for prefix in ["points/", "Elo/", "robust/"]:

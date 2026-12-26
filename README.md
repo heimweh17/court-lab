@@ -1,0 +1,45 @@
+# Court Lab
+
+独立的 NCAA 一级男篮英文分析站。公开数据通过 Python 离线分析，静态网页只加载所选赛季。赛季以结束年份命名。2026 为完整回测年，2027 为当前赛季。球队和单场使用稳定 ID，例如 `#team/2027/150`。单页路由适合静态托管，搜索引擎对单场页面的收录能力有限。
+
+## 预览与复现
+
+Python 3.12。只预览无需安装依赖。双击运行下列第一条命令生成的 Court-Lab.html，或启动本地服务打开 http://127.0.0.1:38127/ 。
+
+```powershell
+python offline.py
+python -m http.server 38127 --bind 127.0.0.1 --directory site
+```
+
+完整复算在仓库根目录按以下顺序运行。数据源若修订旧赛季，先检查差异，保留旧缓存。不要覆写校验清单来绕过检查。
+
+```powershell
+python -m pip install -r requirements.txt
+python fetch.py
+python verify.py
+python model.py
+python study.py 2025
+python study.py 2026
+python trends.py
+python publish.py
+python -m unittest -v
+python crosscheck.py
+```
+
+研究和更新分开。日常运行 `python fetch.py 2027`、`python verify.py`、`python publish.py` 和测试即可。仓库中已发布的 2026 和过去已锁定的比赛不会随研究自动重算。重建历史网页请在单独的临时副本中移出两个赛季 JSON 后执行完整复算。2027 时间戳无法通过事后计算重建。
+
+## 数据来源和边界
+
+- [SportsDataverse / hoopR](https://github.com/sportsdataverse/hoopR-mbb-data) 整理 ESPN 的[赛程](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_schedules)与[全队技术统计](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_team_boxscores)。每季两个 Parquet，下载 2014–2027 共 28 个。按比赛 ID 与球队 ID 连接。使用开源工具不代表自动获得上游数据的再分发许可，公开或商业使用前需核对条款。无可用性保证。
+- 双方 ID 为正、联盟 ID 存在、场地属性已知，且状态为已排期或有有效比分的完赛。用联盟字段近似筛选一级球队，独立队和资料缺失的场次可能漏计。战绩仅限纳入场次。取消、弃权、待定对手和进行中场次不进入榜单。未附加官方 NET 排名。
+- [NCAA 记分板的非官方接口](https://github.com/henrygd/ncaa-api)作为交叉核对。六个日期 201 场中，英文短名不区分大小写、双方及日期精确匹配且唯一的 95 场比分全部一致。其余未核验。见 [抽查](analysis/crosscheck.json)。核对数据未进入训练。
+- [CollegeBasketballData](https://collegebasketballdata.com/api-tiers) 有免费密钥和调用额度，可以补充逐回合、投篮和球员数据。首版避免依赖密钥或付费高级排名。球队转会、伤停、阵容、赔率均未建模。
+- 原始文件保存在本地 cache，仓库只保存派生输出、首次 [SHA-256 清单](analysis/inputs.json)及[刷新清单](site/sources.json)。哈希能揭示上游修订，无法恢复消失的原始版本。回测使用本次可获得的修订数据，不能当作当年实时发布的预测。
+
+## 更新和审计
+
+[GitHub Actions](.github/workflows/refresh.yml) 在 11 月至次年 4 月每日 UTC 12:23 运行，支持手动触发。批量源不适合分钟级比分，首版每日一次同步比分和排名。只更新当前赛季和数据摘要，不重新选参数。旧输入变更、完赛记录减少、缺失技术统计过多等会阻止提交。Git 历史保留发布版本。本地离线文件为静态快照，拉取更新后重新运行 offline.py。下季需显式扩展年份、冻结 2027 并审查新回测。
+
+美东日期距离开赛 1–3 天时首次记录锁定概率和 UTC 时间。过远的比赛显示可变预测，若当天仍无锁定则不补造。完赛后没有锁定记录的预测标为历史回放。变更日期、主客顺序或中立标记后视作新对阵。模型每天先生成所有特征，后处理当日结束的比赛。历史重放仅使用更早比赛日的结果。测试覆盖同日隔离、冻结、比赛关联和留出集指标复算。
+
+[模型研究报告](analysis/REPORT.md) · [全部验证结果](site/selection.json) · [留出集及校准分箱](site/audit.json) · [正式模型](production.json)

@@ -119,7 +119,7 @@ def run(end):
     }
     order = sorted(table, key=lambda n: table[n][1])
     print([(n, table[n]) for n in order[:8]], flush=True)
-    config = Path("analysis/selection.json")
+    config = Path("site/selection.json")
     if end == 2025:
         config.write_text(
             json.dumps(

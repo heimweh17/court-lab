@@ -174,6 +174,7 @@ function compare(id) {
 }
 async function model() {
   const d = await (await fetch("audit.json")).json();
+  const selection = await (await fetch("selection.json")).json();
   if (!location.hash.startsWith("#model")) return;
   let metrics = (obj) =>
     table(
@@ -191,11 +192,22 @@ async function model() {
  <p>Win odds depend on the net rating gap and home court. Neutral games have no home bonus. The model does not see injuries, transfers or betting lines. <a href="https://kenpom.com/blog/stats-explained/">Possession methodology</a></p>
  <h2>2025–26 · Held-out season</h2>${metrics({ "Court Lab": d.years[2026], Points: d.test["points/0.8/8/0.035/2.0"], Elo: d.test["Elo/48/0.85"], Trees: d.test.Trees, "Home only": d.test.Venue, "Neutral subset": d.neutral, "November subset": d.opening })}
  <p>Lower log loss and Brier scores mean better probability estimates. Accuracy counts winner picks. Replays use revised source data, with no guarantee that all corrections were available at tipoff.</p>
+ <p>Against Elo, the mean log loss difference was −0.0273. Against the points model it was only −0.00011. A 5,000-draw bootstrap over game days gave a 95% interval of −0.00094 to +0.00068 for the latter, so the advantage is uncertain.</p>
  <h2>Calibration</h2>${table(
    ["Games", "Mean listed home chance", "Observed wins"],
    d.bins.map(([n, p, q]) => [n, pct(p), pct(q)]),
  )}
- <h2>Annual validation</h2><p>124 candidates competed on pooled log loss from 2019 to 2025. Each season’s coefficients used previous seasons only, starting in 2014. Years refer to the spring tournament.</p>${metrics(Object.fromEntries(Object.entries(d.years).slice(0, -1)))}`;
+ <h2>Annual validation</h2><p>124 candidates competed on pooled log loss from 2019 to 2025. Each season’s coefficients used previous seasons only, starting in 2014. Years refer to the spring tournament.</p>${metrics(Object.fromEntries(Object.entries(d.years).slice(0, -1)))}
+ <h2>Explore the 124 candidates</h2><p>Filter the validation results by family. Rating labels list carryover, prior games, minimum update rate and home points. Elo labels show update size and carryover.</p>
+ <div class="tools"><select id="family" aria-label="Model family"><option value="">All models</option><option value="eff/">Efficiency</option><option value="points/">Points</option><option value="robust/">Capped efficiency</option><option value="Elo/">Elo</option><option value="other">Other models</option></select><select id="measure" aria-label="Metric"><option value="1">Log loss</option><option value="2">Brier</option><option value="3">Accuracy</option></select></div><div id="study"></div>`;
+ function showModels(){
+  const f=$("#family").value, k=+$("#measure").value
+  const rows=Object.entries(selection.validation).filter(([n])=>f==="other"?!n.includes("/"):n.startsWith(f))
+  rows.sort((a,b)=>(a[1][k]-b[1][k])*(k===3?-1:1))
+  $("#study").innerHTML=metrics(Object.fromEntries(rows))
+ }
+ $("#family").onchange=$("#measure").onchange=showModels
+ showModels();
 }
 async function route() {
   const token = ++rev;
