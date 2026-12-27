@@ -8,6 +8,8 @@
 
 [轮换变化、季前投票与节奏实验](analysis/REFINEMENT.md) · [轮换赛前跟踪](analysis/shift-shadow.json)
 
+[比分、日更与每周重训](analysis/AUTOMATION.md) · [招募、换帅和缺阵 159 组实验](analysis/ROSTER.md)
+
 ## 预览与复现
 
 Python 3.12。只预览无需安装依赖。双击运行下列第一条命令生成的 Court-Lab.html，或启动本地服务打开 http://127.0.0.1:38127/ 。
