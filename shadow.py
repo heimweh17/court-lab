@@ -52,6 +52,10 @@ def main():
     from shift_track import evaluate
 
     evaluate(published["games"])
+    import weekly
+
+    weekly.evaluate(published["games"])
+    pending |= weekly.due(published["games"], today)
     if not pending and "--rebuild" not in sys.argv:
         print("No new pregame locks.")
         return
@@ -87,6 +91,7 @@ def main():
     from shift_track import update
 
     update(games)
+    weekly.update(d, published["games"])
 
 
 if __name__ == "__main__":

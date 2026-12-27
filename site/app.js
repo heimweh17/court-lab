@@ -100,14 +100,34 @@ function stats(rows) {
     "</div>"
   );
 }
+function scoreLabel(g) {
+  const r = g[10];
+  if (!r) return "";
+  if (r.final) return "Final";
+  const phase = r.period <= 2 ? r.period + "H" : "OT" + (r.period - 2);
+  const stale = Date.now() - Date.parse(r.at) >= 30 * 60 * 1000;
+  return (stale ? "Last score" : "Live") + " · " + phase + " " + esc(r.clock);
+}
+function overlay(games, feed) {
+  return games.map((g) => {
+    const r = feed[g[1]];
+    if (!r || g[5] != null || !g.slice(0, 5).every((v, j) => v === r.key[j]))
+      return g;
+    const row = g.slice();
+    if (r.final) [row[5], row[6]] = r.score;
+    row[10] = r;
+    return row;
+  });
+}
 const state = (g) =>
-  g[5] != null
+  scoreLabel(g) ||
+  (g[5] != null
     ? "Final"
     : g[8]
       ? "Locked"
       : g[7] == null
         ? "Scheduled"
-        : "Projection";
+        : "Projection");
 function game(g, withDate = true) {
   const [d, id, h, a, v, x, z, p, stamp] = g;
   const final = x != null,
@@ -122,15 +142,15 @@ function game(g, withDate = true) {
     .join(" · ");
   return `<article class="game" data-state="${stamp ? "locked" : final ? "replay" : "future"}"><a class="detail" href="${link("game", id)}" aria-label="${named(a)} ${v ? "at" : "vs"} ${named(h)}, ${day(d)}"><small>${line}${arrow}</small></a>
  ${[
-   [a, z, q],
-   [h, x, p],
+   [a, g[10]?.score[1] ?? z, q],
+   [h, g[10]?.score[0] ?? x, p],
  ]
    .map(
      ([t, s, ch]) =>
        `<div class="side">${team(t)}${final ? '<span class="chance">' + pct(ch) + "</span>" : ""}<strong class="${final && s < Math.max(x, z) ? "lost" : ""}">${s ?? pct(ch)}</strong></div>`,
    )
    .join("")}
- ${!final && p != null ? `<div class="meter"><i style="width:${100 * q}%"></i></div>` : ""}</article>`;
+ ${!final && !g[10] && p != null ? `<div class="meter"><i style="width:${100 * q}%"></i></div>` : ""}</article>`;
 }
 const cards = (list, dates = true) =>
   '<div class="cards">' + list.map((g) => game(g, dates)).join("") + "</div>";
@@ -253,11 +273,15 @@ function report(id) {
         home = h == id,
         opp = home ? a : h;
       const [us, them] = home ? [x, z] : [z, x];
-      const value = final
-        ? `<span class="outcome ${us > them ? "win" : "loss"}">${us > them ? "W" : "L"}</span> ${us}–${them}`
-        : p == null
-          ? "—"
-          : pct(home ? p : 1 - p);
+      const value =
+        g[10] && !final
+          ? "◷ " +
+            (home ? g[10].score : g[10].score.slice().reverse()).join("–")
+          : final
+            ? `<span class="outcome ${us > them ? "win" : "loss"}">${us > them ? "W" : "L"}</span> ${us}–${them}`
+            : p == null
+              ? "—"
+              : pct(home ? p : 1 - p);
       return `<a class="fixture" href="${link("game", i)}"><time datetime="${d}">${day(d, false)}</time><small>${!v ? "N" : home ? "vs" : "@"}</small>${crest(opp)}<b>${named(opp)}</b><strong>${value}</strong>${arrow}</a>`;
     });
     return `<section class="fixtures"><h2>${title}<small>${final ? "Score" : "Win %"}</small></h2>${rows.slice(0, 3).join("")}${list.length > 3 ? `<details data-list="${key}" ${openLists.has(key) ? "open" : ""}><summary><span>${final ? "All results" : "All upcoming games"} (${list.length})</span><span>Show less</span></summary>${rows.slice(3).join("")}</details>` : ""}</section>`;
@@ -272,7 +296,10 @@ function report(id) {
   ])}
   <div class="clubtools"><span>Through ${day(D.through)}</span><a href="${link("trends", id)}">${icon("M3 17l6-6 4 3 8-9M15 5h6v6")} Rank history</a><a href="${link("map", id)}">${icon("M3 3v18h18M8 15h.1M12 8h.1M17 12h.1M20 4h.1")} Offense × defense</a><a class="action" href="${link("compare", id)}">Predict ${arrow}</a></div></div>
   <div class="pair seasonlists">${fixtures(done, true)}${fixtures(up, false)}</div>
-  ${profile(id, done)}`;
+  ${profile(
+    id,
+    done.filter((g) => !g[10]),
+  )}`;
   main.querySelectorAll("[data-list]").forEach(
     (el) =>
       (el.ontoggle = () => {
@@ -403,12 +430,13 @@ function center(id) {
     city,
     event,
     crowd,
-    periods,
+    officialPeriods,
     boxes,
     players,
     [H, A],
     projected,
   ] = extra.games[id];
+  const periods = g[10]?.final ? g[10].lines : officialPeriods;
   const final = x != null;
   const tip = time
     ? new Date(time).toLocaleTimeString("en-US", {
@@ -552,20 +580,23 @@ function center(id) {
     rows,
     "¹ Pace adjusted toward 69 possessions.",
   );
-  const status = final
-    ? "Final" +
-      (periods[0]?.length > 2
-        ? " · " +
-          (periods[0].length === 3 ? "OT" : periods[0].length - 2 + "OT")
-        : "")
-    : stamp
-      ? "Locked"
-      : "Matchup";
+  const status =
+    g[10] && !final
+      ? scoreLabel(g)
+      : final
+        ? "Final" +
+          (periods[0]?.length > 2
+            ? " · " +
+              (periods[0].length === 3 ? "OT" : periods[0].length - 2 + "OT")
+            : "")
+        : stamp
+          ? "Locked"
+          : "Matchup";
   main.innerHTML = `<div class="scorebook">
     <div class="gameday"><a href="${link("scores", d)}">← ${day(d)}</a><h1>${status}</h1><div>${v ? abbr(h) + " · Home" : "Neutral court"}</div></div>
     ${event ? '<div class="event">' + esc(event) + "</div>" : ""}
-    ${duel(a, h, z ?? pct(p == null ? null : 1 - p), x ?? pct(p))}
-    <div class="ticket"><div>${meta}</div><div><a href="https://www.espn.com/mens-college-basketball/game/_/gameId/${g[1]}">ESPN ↗</a><a class="action" href="${link("compare", a + "_" + h + "_" + v)}">Simulate ${arrow}</a></div></div></div>
+    ${duel(a, h, g[10]?.score[1] ?? z ?? pct(p == null ? null : 1 - p), g[10]?.score[0] ?? x ?? pct(p))}
+    <div class="ticket"><div>${meta}${g[10] ? "<span>Score · " + new Date(g[10].at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET</span>" : ""}</div><div><a href="https://www.espn.com/mens-college-basketball/game/_/gameId/${g[1]}">ESPN ↗</a><a class="action" href="${link("compare", a + "_" + h + "_" + v)}">Simulate ${arrow}</a></div></div></div>
     ${line}
     ${final ? '<div class="pair">' + box + leaders + "</div>" : ""}
     <div class="pair">${forecast}${context}</div>${meetings(g)}`;
@@ -1059,10 +1090,17 @@ async function route() {
       if (token !== rev) return;
       extra = detail;
     }
+    const feed =
+      y === "2027" && ["rank", "team", "scores", "game"].includes(page)
+        ? await Promise.resolve(fetch("live.json", { cache: "no-store" }))
+            .then((r) => r.json())
+            .catch(() => ({}))
+        : {};
+    if (token !== rev) return;
     season.value = Y = y;
     D = data;
     T = D.teams;
-    G = D.games;
+    G = overlay(D.games, feed || {});
     R = Object.keys(T).sort((a, b) => T[b][8] - T[a][8]);
     const active =
       { map: "trends", team: "teams", game: "scores" }[page] || page;
@@ -1112,4 +1150,26 @@ $(".skip").onclick = (e) => {
   main.focus();
 };
 window.onhashchange = route;
+// Recheck an open scoreboard without interrupting a team search or moving the viewport.
+setInterval(async () => {
+  if (
+    document.hidden ||
+    Y !== "2027" ||
+    window.offlineLogos ||
+    !["match", "schedule"].includes(main.className)
+  )
+    return;
+  const token = rev;
+  try {
+    const feed = await (await fetch("live.json", { cache: "no-store" })).json();
+    if (rev !== token) return;
+    G = overlay(D.games, feed);
+    if (main.className === "schedule") $("main input")?.oninput();
+    else if (!main.contains(document.activeElement))
+      center(location.hash.split("/")[2]);
+  } catch {
+    /* Keep the most recent successful snapshot. */
+  }
+}, 120000);
+
 route();

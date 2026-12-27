@@ -37,7 +37,23 @@ jobs:
           pip install -r requirements.txt
           python fetch.py 2027
           python shadow.py 2027 ${{ steps.historical.outputs.cache-hit != 'true' && '--rebuild' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('cache/weekly-ready') != ''
+        with:
+          name: weekly-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 90
+          if-no-files-found: error
+          path: |
+            cache/*2027.parquet
+            cache/pbp/*2027.parquet
+            analysis/weekly/
+            analysis/research-inputs.json
+            site/2027.json
+            site/details-2027.json
+            site/sources.json
+            production.json
       - run: |
+          if test -d analysis/weekly; then git add analysis/weekly; fi
           git add analysis/shadow.json analysis/shift-shadow.json
           if test -f analysis/shift-live.json; then git add analysis/shift-live.json; fi
           if test -f analysis/live.json; then git add analysis/live.json; fi
@@ -45,4 +61,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Archive prospective basketball predictions and paired results'
+          git fetch origin main
+          git diff --quiet HEAD^ origin/main -- site/2027.json site/sources.json production.json '*.py' || { echo "::error::Inputs changed during run"; exit 1; }
+          git rebase origin/main
           git push origin HEAD:main
