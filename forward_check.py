@@ -1,6 +1,7 @@
 """Score the frozen choice on later games and save a prospective forecast ledger."""
 
 import json
+from ledger_keys import key_for
 from datetime import UTC, date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -66,7 +67,7 @@ def lock(d, forecast, choice):
     for j, (day, i, h, a, v, x, z, q, stamp, ok) in enumerate(published["games"]):
         if not stamp or q is None or x is not None or date.fromisoformat(day) <= today:
             continue
-        key = f"{i}/{day}/{h}/{a}/{v}"
+        key = key_for(day, i, h, a, v, q, stamp)
         if key in existing["records"]:
             continue
         if not (0 <= forecast["p"][j] <= 1):

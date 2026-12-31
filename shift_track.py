@@ -1,6 +1,7 @@
 """Generate prospective rotation-adjusted forecasts alongside the fixed blend."""
 
 import json
+from ledger_keys import key_for, eligible_record
 from datetime import UTC, date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -44,12 +45,13 @@ def update(games):
     weights = json.loads(Path("analysis/shift-weights.json").read_text())
     now = datetime.now(UTC)
     today = now.astimezone(ZoneInfo("America/New_York")).date()
+    matches = {g[1]: g for g in json.loads(Path("site/2027.json").read_text())["games"]}
     season = [g for g in games if g[0] == 2027]
     values = features(season)[1][:, 2:6] @ weights
     through = max_day(season)
     for row, delta in zip(season, values):
         _, day, i, h, a, v, x, _z, _ = row
-        key = f"{i}/{day}/{h}/{a}/{v}"
+        key = key_for(day, i, h, a, v, *matches[i][7:9])
         if key not in original:
             continue
         base = original[key]["candidate"]
@@ -72,9 +74,12 @@ def update(games):
 def evaluate(games):
     records = json.loads(Path("analysis/shift-shadow.json").read_text())
     results = []
-    for day, i, h, a, v, x, z, *_ in games:
-        item = records.get(f"{i}/{day}/{h}/{a}/{v}")
-        if item and x is not None:
+    for day, i, h, a, v, x, z, *extra in games:
+        if extra and not extra[1]:
+            continue
+        key = key_for(day, i, h, a, v, *(extra[:2] or [None, None]))
+        item = records.get(key)
+        if item and x is not None and eligible_record(key, day, item["asof"]):
             assert datetime.fromisoformat(item["asof"]).astimezone(
                 ZoneInfo("America/New_York")
             ).date() < date.fromisoformat(day)

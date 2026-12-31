@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from ledger_keys import key_for, eligible_record
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -60,8 +61,14 @@ def evaluate(games):
     saved = json.loads(path.read_text())
     done = []
     for day, i, h, a, v, x, z, p, stamp, _ in games:
-        r = saved.get(f"{i}/{day}/{h}/{a}/{v}")
-        if r and x is not None and stamp == r["lock"]:
+        key = key_for(day, i, h, a, v, p, stamp)
+        r = saved.get(key)
+        if (
+            r
+            and x is not None
+            and stamp == r["lock"]
+            and eligible_record(key, day, r["at"])
+        ):
             assert (
                 r["official"] == p
                 and datetime.fromisoformat(r["at"]).astimezone(ET).date().isoformat()
@@ -121,7 +128,7 @@ def update(data, games):
     for j, (day, i, h, a, v, x, z, p, stamp, _) in enumerate(games):
         if not stamp or x is not None or day <= str(today):
             continue
-        key = f"{i}/{day}/{h}/{a}/{v}"
+        key = key_for(day, i, h, a, v, p, stamp)
         assert 0 < probs[j] < 1
         saved.setdefault(
             key,

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from ledger_keys import key_for, eligible_record
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -26,11 +27,11 @@ def main():
     for day, i, h, a, v, x, z, p, stamp, _ in published["games"]:
         if not stamp:
             continue
-        key = f"{i}/{day}/{h}/{a}/{v}"
+        key = key_for(day, i, h, a, v, p, stamp)
         saved = ledger["records"].get(key)
         if x is None and date.fromisoformat(day) > today:
             pending |= not saved or key not in challenger or key not in shift
-        if saved and x is not None:
+        if saved and x is not None and eligible_record(key, day, saved["asof"]):
             assert saved["production"] == p
             assert datetime.fromisoformat(saved["asof"]).astimezone(
                 ZoneInfo("America/New_York")
@@ -83,8 +84,14 @@ def main():
     )
     build()
     frozen = read("analysis/research-inputs.json")
-    verify({k: hashlib.sha256((Path("cache") / k).read_bytes()).hexdigest()
-            for k in frozen if "2027" not in k}, frozen)
+    verify(
+        {
+            k: hashlib.sha256((Path("cache") / k).read_bytes()).hexdigest()
+            for k in frozen
+            if "2027" not in k
+        },
+        frozen,
+    )
     d = inputs()
     lock(d, forecast(d, 2027, ledger["model"]), ledger["model"])
     from shift_track import update

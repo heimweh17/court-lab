@@ -1,4 +1,5 @@
 """Recover missed dispatches without rerunning the model on every score tick."""
+
 import json
 import os
 import subprocess
@@ -23,7 +24,12 @@ def gh(*args):
 
 def ensure(name, since, cooldown):
     repo = os.environ["GITHUB_REPOSITORY"]
-    runs = json.loads(gh("api", f"repos/{repo}/actions/workflows/{name}.yml/runs?branch=main&per_page=12"))["workflow_runs"]
+    runs = json.loads(
+        gh(
+            "api",
+            f"repos/{repo}/actions/workflows/{name}.yml/runs?branch=main&per_page=12",
+        )
+    )["workflow_runs"]
     for r in runs:
         start = datetime.fromisoformat(r["created_at"])
         if r["status"] != "completed" or start > now - timedelta(minutes=cooldown):
