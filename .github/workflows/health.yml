@@ -1,0 +1,29 @@
+name: Court Lab health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/health.yml', '.github/health.py']
+  schedule:
+    - cron: '48 1,4,15,21 * 1-4,11-12 *'
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: court-health
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python .github/health.py
+        env:
+          GH_TOKEN: ${{ github.token }}
