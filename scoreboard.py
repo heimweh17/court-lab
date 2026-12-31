@@ -79,14 +79,19 @@ def main():
     for lag in range(3):
         day = str(today - timedelta(days=lag))
         expected = {i: g for i, g in active.items() if g[0] == day}
-        if not expected:
+        if not expected and not any(g[0] < day and k not in out for k,g in active.items()):
             continue
         events = fetch(day)
-        if not events:
+        if not events and expected:
             raise ValueError("Empty scoreboard for " + day)
         for event in events:
             i = event["id"]
             if i not in expected:
+                if i in active and active[i][0] != day:
+                    revised = [day, *active[i][1:]]
+                    if parse(event, revised):
+                        print(f"::warning::Schedule moved {i}: {active[i][0]} -> {day}")
+                        Path("schedule-drift").touch()
                 continue
             result = parse(event, expected[i])
             if not result:

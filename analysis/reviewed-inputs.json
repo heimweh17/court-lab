@@ -1,0 +1,167 @@
+{
+  "team_box_2014.parquet": {
+    "sha256": "5016ae8b9229c5a02a0e85c0180473b155c13052d33d8782ca7910a176e5f43c",
+    "columns": [
+      "sc_poss",
+      "sc_fta",
+      "sc_ftm",
+      "sc_ft_pts",
+      "sc_pts",
+      "sc_pts_unattributed",
+      "sc_ft_pct",
+      "sc_ppp",
+      "opp_sc_poss",
+      "opp_sc_fta",
+      "opp_sc_ftm",
+      "opp_sc_ft_pts",
+      "opp_sc_pts",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2015.parquet": {
+    "sha256": "957db531e0a3434ada1852e277e03df729e0a54d917c732461ca6a3733652432",
+    "columns": [
+      "sc_poss",
+      "sc_fga",
+      "sc_fg3a",
+      "sc_fg3m",
+      "sc_fta",
+      "sc_ftm",
+      "sc_fg_pts",
+      "sc_ft_pts",
+      "sc_pts_unattributed",
+      "sc_fg_pct",
+      "sc_fg3_pct",
+      "sc_ft_pct",
+      "sc_ppp",
+      "opp_sc_poss",
+      "opp_sc_fga",
+      "opp_sc_fg3a",
+      "opp_sc_fg3m",
+      "opp_sc_fta",
+      "opp_sc_ftm",
+      "opp_sc_fg_pts",
+      "opp_sc_ft_pts",
+      "opp_sc_fg_pct",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2016.parquet": {
+    "sha256": "566aef8330dd66810e7feb683de946244dcb1111a329afe77650fb8729e4aa65",
+    "columns": [
+      "sc_poss",
+      "sc_fta",
+      "sc_ft_pct",
+      "sc_ppp",
+      "opp_sc_poss",
+      "opp_sc_fta",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2017.parquet": {
+    "sha256": "3e7d4c8511a488da626547d6688dc7621c64553206d8d53afa7fcb7c17d11fb5",
+    "columns": [
+      "sc_fga",
+      "sc_fgm",
+      "sc_fg_pts",
+      "sc_pts",
+      "sc_pts_unattributed",
+      "sc_fg_pct",
+      "sc_ppp",
+      "opp_sc_fga",
+      "opp_sc_fgm",
+      "opp_sc_fg_pts",
+      "opp_sc_pts",
+      "opp_sc_fg_pct",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2018.parquet": {
+    "sha256": "23bda40a837638c2552f0261927700438b3296c7c748d168562296b31052df3e",
+    "columns": [
+      "sc_poss",
+      "sc_fga",
+      "sc_fgm",
+      "sc_fg3a",
+      "sc_fg3m",
+      "sc_fta",
+      "sc_ftm",
+      "sc_fg_pts",
+      "sc_ft_pts",
+      "sc_pts",
+      "sc_ast",
+      "sc_pts_unattributed",
+      "sc_fg_pct",
+      "sc_fg3_pct",
+      "sc_ft_pct",
+      "sc_ppp",
+      "opp_sc_poss",
+      "opp_sc_fga",
+      "opp_sc_fgm",
+      "opp_sc_fg3a",
+      "opp_sc_fg3m",
+      "opp_sc_fta",
+      "opp_sc_ftm",
+      "opp_sc_fg_pts",
+      "opp_sc_ft_pts",
+      "opp_sc_pts",
+      "opp_sc_ast",
+      "opp_sc_fg_pct",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2019.parquet": {
+    "sha256": "c7b66efdb887a2e6dfdd32e8f8e700841ba1051ce3e7c446d24130c8d79a1ec7",
+    "columns": [
+      "sc_poss",
+      "sc_fta",
+      "sc_ftm",
+      "sc_ft_pts",
+      "sc_pts",
+      "sc_pts_unattributed",
+      "sc_ft_pct",
+      "sc_ppp",
+      "opp_sc_poss",
+      "opp_sc_fta",
+      "opp_sc_ftm",
+      "opp_sc_ft_pts",
+      "opp_sc_pts",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2020.parquet": {
+    "sha256": "400683b9e326f2aa2954300c98d5cec00031ff4e5c14dccb8707fe82f60f78f0",
+    "columns": [
+      "sc_poss",
+      "sc_ppp",
+      "opp_sc_poss",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2022.parquet": {
+    "sha256": "66a3636a7cb6d261a420b051b6e7a5c47fcf789c388b43a6b59bf3c482d272b4",
+    "columns": [
+      "sc_poss",
+      "sc_ppp",
+      "opp_sc_poss",
+      "opp_sc_ppp"
+    ]
+  },
+  "team_box_2025.parquet": {
+    "sha256": "338bde1740a76b2afa0cdd87c56bfac9c500359fb27fdd5d68f02bf71e926ed6",
+    "columns": [
+      "sc_fg3a",
+      "sc_fg3m",
+      "sc_fg_pts",
+      "sc_pts",
+      "sc_pts_unattributed",
+      "sc_fg3_pct",
+      "sc_ppp",
+      "opp_sc_fg3a",
+      "opp_sc_fg3m",
+      "opp_sc_fg_pts",
+      "opp_sc_pts",
+      "opp_sc_ppp"
+    ]
+  }
+}

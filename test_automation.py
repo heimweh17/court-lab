@@ -11,6 +11,22 @@ from weekly import cutoff, eligible, fit
 
 
 class Automation(unittest.TestCase):
+    def test_reviewed_only(self):
+        from verify import verify
+
+        frozen = json.loads(Path("analysis/inputs.json").read_text())
+        accepted = json.loads(Path("analysis/reviewed-inputs.json").read_text())
+        verify(frozen, frozen)
+        actual = dict(frozen, **{k: v["sha256"] for k, v in accepted.items()})
+        verify(actual, frozen)
+        key = next(iter(accepted))
+        actual[key] = "unexpected revision"
+        with self.assertRaisesRegex(ValueError, key):
+            verify(actual, frozen)
+        del actual[key]
+        with self.assertRaisesRegex(ValueError, key):
+            verify(actual, frozen)
+
     def test_week(self):
         self.assertEqual(cutoff(date(2026, 12, 27)), "2026-12-20")
         self.assertEqual(cutoff(date(2026, 12, 28)), "2026-12-27")

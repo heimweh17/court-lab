@@ -1,18 +1,23 @@
 name: Daily basketball refresh
+run-name: Daily basketball refresh · ${{ inputs.trigger || github.event_name }}
 on:
   workflow_dispatch:
+    inputs:
+      trigger:
+        type: string
+        default: manual
   schedule:
     - cron: '23 12 * 1-4,11-12 *'
-    - cron: '43 19 * 1-4,11-12 1,2'
+    - cron: '43 19 * 1-4,11-12 *'
 permissions:
   contents: write
 concurrency:
-  group: daily-basketball
-  cancel-in-progress: false
+  group: court-data
+  queue: max
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,21 +26,31 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: |
+            cache/*.parquet
+            !cache/*2027.parquet
+          key: court-history-${{ hashFiles('analysis/inputs.json', 'analysis/reviewed-inputs.json') }}
       - run: pip install -r requirements.txt
       - run: |
-          python fetch.py
+          python fetch.py 2027
           python verify.py
           python publish.py
           python details.py 2027
           python -m unittest -v
           node --check site/app.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formal-inputs
+          retention-days: 3
+          overwrite: true
+          if-no-files-found: error
+          path: |
+            cache/team_box_*.parquet
+            cache/mbb_schedule_*.parquet
+            cache/player_box_2027.parquet
       - run: |
           git add site/details-2027.json site/2027.json site/sources.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh basketball ratings and preserve pregame locks'
-          git fetch origin main
-          git diff --quiet HEAD^ origin/main -- site/2027.json site/sources.json production.json '*.py' || { echo "::error::Inputs changed during run"; exit 1; }
-          git rebase origin/main
-          git push origin HEAD:main
+          if test -f site/lock-archive.json; then git add site/lock-archive.json; fi
+          bash .github/push-data.sh 'Refresh basketball ratings and preserve pregame locks'

@@ -1,15 +1,31 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
+import os
 import sys
+import threading
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+local = threading.local()
+
+
+def download(url, timeout=75):
+    if not hasattr(local, "http"):
+        local.http = requests.Session()
+        local.http.mount("https://", HTTPAdapter(max_retries=Retry(
+            total=3, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504)
+        )))
+    return local.http.get(url, timeout=timeout)
+
 
 
 def fetch(item):
     y, (kind, name) = item
     p = Path(f"cache/{name}_{y}.parquet")
-    if p.exists() and str(y) not in sys.argv:
+    if p.exists() and (str(y) not in sys.argv or os.getenv("FORMAL_INPUTS") == "true"):
         return
-    r = requests.get(
+    r = download(
         f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_{kind}/{p.name}",
         timeout=75,
     )

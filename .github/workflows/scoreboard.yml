@@ -1,21 +1,28 @@
 name: Basketball scoreboard
+run-name: Basketball scoreboard · ${{ inputs.trigger || github.event_name }}
 on:
   workflow_dispatch:
+    inputs:
+      trigger:
+        type: string
+        default: manual
   schedule:
-    - cron: '7,37 0-6,16-23 * 1-4,11-12 *'
-    - cron: '37 9,13 * 1-4,11-12 *'
+    - cron: '7,22,37,52 0-6,15-23 * 1-4,11-12 *'
+    - cron: '37 9,12,13,14 * 1-4,11-12 *'
 permissions:
   contents: write
   actions: write
+  pages: read
 concurrency:
-  group: basketball-scoreboard
-  cancel-in-progress: false
+  group: court-data
+  queue: max
 jobs:
   scores:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
           ref: main
       - uses: actions/setup-python@v5
@@ -25,12 +32,9 @@ jobs:
           pip install requests==2.32.3
           python scoreboard.py
           git add site/live.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update scoreboard only'
-          git pull --rebase origin main
-          git push origin HEAD:main
-          gh workflow run pages.yml --ref main
+          bash .github/push-data.sh 'Update scoreboard only'
+      - name: Check formal refresh and Pages
+        if: always() && steps.checkout.outcome == 'success'
+        run: python .github/backstop.py
         env:
           GH_TOKEN: ${{ github.token }}

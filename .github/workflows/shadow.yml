@@ -7,6 +7,7 @@ on:
     types: [completed]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: research-shadow
   cancel-in-progress: false
@@ -33,9 +34,18 @@ jobs:
             !cache/*2027.parquet
             !cache/pbp/*2027.parquet
           key: basketball-inputs-${{ hashFiles('analysis/research-inputs.json') }}
-      - run: |
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_run'
+        with:
+          name: formal-inputs
+          path: cache
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - env:
+          FORMAL_INPUTS: ${{ github.event_name == 'workflow_run' }}
+        run: |
           pip install -r requirements.txt
-          python fetch.py 2027
+          if [[ "${{ github.event_name }}" == workflow_dispatch ]]; then python fetch.py 2027; fi
           python shadow.py 2027 ${{ steps.historical.outputs.cache-hit != 'true' && '--rebuild' || '' }}
       - uses: actions/upload-artifact@v4
         if: hashFiles('cache/weekly-ready') != ''
@@ -57,11 +67,4 @@ jobs:
           git add analysis/shadow.json analysis/shift-shadow.json
           if test -f analysis/shift-live.json; then git add analysis/shift-live.json; fi
           if test -f analysis/live.json; then git add analysis/live.json; fi
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Archive prospective basketball predictions and paired results'
-          git fetch origin main
-          git diff --quiet HEAD^ origin/main -- site/2027.json site/sources.json production.json '*.py' || { echo "::error::Inputs changed during run"; exit 1; }
-          git rebase origin/main
-          git push origin HEAD:main
+          bash .github/push-data.sh 'Archive prospective basketball predictions and paired results'

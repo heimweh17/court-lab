@@ -9,7 +9,7 @@ from pathlib import Path
 import pyarrow.parquet as pq
 from model import replay
 from fetch import fetch
-from publish import save
+from publish import load_archive, lock_day, save
 
 
 def rows(name, y, fields):
@@ -28,6 +28,45 @@ def clean(x):
 
 def number(x):
     return int(float(x)) if x is not None and x != "" else None
+
+
+def results_by_team(games):
+    log = defaultdict(list)
+    for day, _, h, a, _, x, z, *_ in games:
+        if x is not None:
+            log[h].append((day, int(x > z)))
+            log[a].append((day, int(z > x)))
+    return log
+
+
+def with_form(side, log, day, stamp):
+    # A prior 7th field, including an explicit null, is part of the snapshot.
+    if len(side) > 6:
+        return side
+    wins, losses = side[3:5]
+    n = wins + losses
+    games = log[:n]
+    valid = (
+        len(games) == n
+        and sum(w for _, w in games) == wins
+        and all(d < day and (not stamp or d <= lock_day(stamp)) for d, _ in games)
+    )
+    recent = games[-5:]
+    won = sum(w for _, w in recent)
+    return [*side, [won, len(recent) - won] if valid and recent else None]
+
+
+def frozen(prev, key, final, versions):
+    _, h, a, v, stamp = key
+    if prev and len(prev) == 13 and prev[-1][1:] == key[1:]:
+        if stamp or (final and prev[11] and prev[-1] == key):
+            return prev[9:11]
+    if stamp:
+        for entry in reversed(versions):
+            game = entry["game"]
+            if game[2:5] == [h, a, v] and game[8] == stamp and "snapshot" in entry:
+                return [entry["snapshot"], entry["points"]]
+    return None
 
 
 def build(y, games, weeks, snap, archive):
@@ -83,19 +122,17 @@ def build(y, games, weeks, snap, archive):
         "weights"
     ]
     out = {}
+    log = results_by_team(games)
+    locks = load_archive() if y == 2027 else {}
     for d, i, h, a, v, x, z, p, lock, ok in games:
         *details, n, hs, az = meta[i]
         periods = [splits(hs, n, x), splits(az, n, z)]
         before = snap[i]
         key = [d, h, a, v, lock]
         prev = old.get(str(i))
-        if (
-            prev
-            and len(prev) == 13
-            and prev[-1] == key
-            and (lock or (x is not None and prev[11]))
-        ):
-            before, prediction = prev[9:11]
+        cached = frozen(prev, key, x is not None, locks.get(str(i), []))
+        if cached:
+            before, prediction = cached
         else:
             H, A = before
             total = base + tempo * (H[5] + A[5] - 138)
@@ -106,6 +143,7 @@ def build(y, games, weeks, snap, archive):
                 )
                 for s, r, edge in [(A, H, -v), (H, A, v)]
             ]
+        before = [with_form(side, log[t], d, lock) for side, t in zip(before, (h, a))]
         out[i] = [
             *details,
             periods if all(periods) else [],

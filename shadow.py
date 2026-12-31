@@ -7,7 +7,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from verify import inventory
+from verify import inventory, verify
 
 
 def read(path):
@@ -17,6 +17,9 @@ def read(path):
 def main():
     published = read("site/2027.json")
     ledger = read("analysis/shadow.json")
+    weekly_path = Path("analysis/weekly/forecasts.json")
+    challenger = read(weekly_path) if weekly_path.exists() else {}
+    shift = read("analysis/shift-shadow.json")
     pending = False
     results = []
     today = datetime.now(ZoneInfo("America/New_York")).date()
@@ -25,9 +28,9 @@ def main():
             continue
         key = f"{i}/{day}/{h}/{a}/{v}"
         saved = ledger["records"].get(key)
-        if not saved:
-            pending |= x is None and date.fromisoformat(day) > today
-        elif x is not None:
+        if x is None and date.fromisoformat(day) > today:
+            pending |= not saved or key not in challenger or key not in shift
+        if saved and x is not None:
             assert saved["production"] == p
             assert datetime.fromisoformat(saved["asof"]).astimezone(
                 ZoneInfo("America/New_York")
@@ -79,13 +82,9 @@ def main():
         ids=[g[2] for g in games],
     )
     build()
-    for name, expected in read("analysis/research-inputs.json").items():
-        if (
-            "2027" not in name
-            and hashlib.sha256((Path("cache") / name).read_bytes()).hexdigest()
-            != expected
-        ):
-            raise ValueError("Historical source revision: " + name)
+    frozen = read("analysis/research-inputs.json")
+    verify({k: hashlib.sha256((Path("cache") / k).read_bytes()).hexdigest()
+            for k in frozen if "2027" not in k}, frozen)
     d = inputs()
     lock(d, forecast(d, 2027, ledger["model"]), ledger["model"])
     from shift_track import update
