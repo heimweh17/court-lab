@@ -53,8 +53,11 @@ def behind():
 if __name__ == "__main__":
     now = datetime.now(ET)
     start = now.replace(hour=7, minute=0, second=0, microsecond=0)
+    if Path("published-scores").exists():
+        # A concurrent deployment can have checked out main before this push.
+        gh("workflow", "run", "pages.yml", "--ref", "main")
+    elif behind():
+        ensure("pages", None, 5)
     if now >= start + timedelta(minutes=50):
         until = None if Path("schedule-drift").exists() else start
         ensure("refresh", until, 120 if until is None else 60)
-    if behind():
-        ensure("pages", None, 5)

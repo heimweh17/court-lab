@@ -32,7 +32,10 @@ jobs:
           pip install requests==2.32.3
           python scoreboard.py
           git add site/live.json
-          bash .github/push-data.sh 'Update scoreboard only'
+          if ! git diff --cached --quiet; then
+            bash .github/push-data.sh 'Update scoreboard only'
+            touch published-scores
+          fi
       - name: Check formal refresh and Pages
         if: always() && steps.checkout.outcome == 'success'
         run: python .github/backstop.py
