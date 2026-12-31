@@ -38,7 +38,7 @@ jobs:
           python verify.py
           python publish.py
           python details.py 2027
-          python -m unittest -v
+          python -m unittest -bv
           node --check site/app.js
       - uses: actions/upload-artifact@v4
         with:
