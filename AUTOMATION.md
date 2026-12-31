@@ -13,10 +13,10 @@
 
 ## 独立时钟
 
-QStash 是否已启用，以控制台计划和 [Actions](https://github.com/heimweh17/court-lab/actions/workflows/scoreboard.yml) 的实际运行同时为准。部署脚本本身不等于启用。只对 court-lab 操作，禁止复用橄榄球站或本机 Git 的广权限令牌。
+篮球站已在 EU Region 建立计划，现用 GitHub 专用令牌于 2027-05-02 到期。使用 Authorization 头脱敏。维护时禁止直接把 REDACTED 值作为凭证提交。实际运行以控制台计划和 [Actions](https://github.com/heimweh17/court-lab/actions/workflows/scoreboard.yml) 的实际运行同时为准。部署脚本本身不等于启用。只对 court-lab 操作，禁止复用橄榄球站或本机 Git 的广权限令牌。
 
 1. 在 GitHub 创建仅允许 heimweh17/court-lab 的 fine-grained PAT，权限仅 Actions 读写及必需的 Metadata 读取，按到期日提前轮换。确认使用的 QStash 区域和剩余配额。计划每个赛季日 68 次，另计失败重试。
-2. 在可信终端执行 python qstash_setup.py。按提示隐藏输入 QStash Token、专用 PAT。区域地址可通过 QSTASH_URL 指定。不要把凭证放入聊天、命令行、Git、日志或截图。PAT 作为转发鉴权头提供给 QStash，QStash Token 仅用于向服务认证。脚本先派发一次并检查该次 Actions 是否成功，再创建或更新 court-lab-scores-2027。
+2. 在 EU Region 的 Schedules 里核对目标结尾为 court-lab/actions/workflows/scoreboard.yml/dispatches，从 Meta 取得现有计划 ID，设为 QSTASH_SCHEDULE_ID。在可信终端执行 python qstash_setup.py。按提示隐藏输入 QStash Token、专用 PAT。区域地址可通过 QSTASH_URL 指定。不要把凭证放入聊天、命令行、Git、日志或截图。PAT 作为转发鉴权头提供给 QStash，QStash Token 仅用于向服务认证。脚本先派发一次并检查该次 Actions 是否成功，再按现有计划 ID 更新，不能换 ID 重复创建。
 3. 计划为美东 00–01、08 和 10–23 时每 15 分钟一次。检查下一次自然触发的工作流标题以 qstash 结尾，事件为 workflow_dispatch，运行成功且比分发生变化时 Pages 随后成功。GitHub cron 始终保留。停用或轮换时只暂停本计划，撤销对应 PAT 并重新执行安装。不要更改 Saturday Lab。
 4. 调度请求格式参见 [QStash 官方说明](https://upstash.com/docs/qstash/api-reference/schedules/create-a-schedule)，排队行为参见 [GitHub 官方说明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)。
 

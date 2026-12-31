@@ -46,6 +46,7 @@ class Recovery(TestCase):
                 guard.ensure("refresh", start, 60)
                 self.assertEqual(gh.call_count, 1 + int(should_dispatch))
 
+    @mock.patch("qstash_setup.NAME", "court-test")
     @mock.patch("qstash_setup.time.sleep")
     def test_install(self, sleep):
         for outcome in ("success", "failure"):
@@ -76,5 +77,11 @@ class Recovery(TestCase):
                 self.assertEqual(client.post.call_count, 2)
                 last = client.post.call_args
                 self.assertEqual(last.kwargs["headers"]["Upstash-Cron"], qs.CRON)
+                for request in client.post.call_args_list:
+                    self.assertEqual(
+                        request.kwargs["headers"]["Upstash-Redact-Fields"],
+                        "header[Authorization]",
+                    )
+                self.assertEqual(last.kwargs["headers"]["Upstash-Schedule-Id"], qs.NAME)
                 self.assertTrue(last.args[0].endswith(qs.TARGET + "/dispatches"))
                 self.assertFalse(last.kwargs["allow_redirects"])

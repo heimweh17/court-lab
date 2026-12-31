@@ -10,12 +10,14 @@ import requests
 TARGET = (
     "https://api.github.com/repos/heimweh17/court-lab/actions/workflows/scoreboard.yml"
 )
-NAME = "court-lab-scores-2027"
+NAME = os.environ.get("QSTASH_SCHEDULE_ID")
 CRON = "CRON_TZ=America/New_York */15 0-1,8,10-23 * 1-4,11-12 *"
 PAYLOAD = {"ref": "main", "inputs": {"trigger": "qstash"}}
 
 
 def setup(root, token, pat, client=requests):
+    if not NAME:
+        raise ValueError("Set QSTASH_SCHEDULE_ID to the existing Court Lab schedule ID")
     url = urlsplit(root)
     if (
         url.scheme != "https"
@@ -59,7 +61,8 @@ def setup(root, token, pat, client=requests):
     previous = set(recent())
     headers = {
         "Authorization": "Bearer " + token,
-        "Upstash-Retries": "2",
+        "Upstash-Retries": "3",
+        "Upstash-Redact-Fields": "header[Authorization]",
         **{"Upstash-Forward-" + k: v for k, v in forward.items()},
     }
     for mode in ("publish", "schedules"):
