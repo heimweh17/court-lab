@@ -1,18 +1,64 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#301942">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1914">
 <meta name="description" content="Men’s Division I basketball rankings, game forecasts and scores from Court Lab.">
-<title>Court Lab · College basketball</title>
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
-</head><body>
+<title>Court Lab · College Basketball</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 <a class="skip" href="#content">Skip to content</a>
-<header>
-<a class="brand" href="#rank"><img width="32" height="32" src="logo.svg" alt="">Court Lab</a>
-<nav aria-label="Main"><a href="#rank">Rankings</a><a href="#teams">Teams</a><a href="#scores">Schedule</a><a href="#compare">Predict</a><a href="#trends">Trends</a></nav>
-<select id="season" aria-label="Season"><option value="2027">2026–27</option><option value="2026">2025–26</option></select>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand-group">
+      <a class="brand" href="#rank">
+        <img width="28" height="28" src="logo.svg" alt="">
+        <span>Court Lab</span>
+      </a>
+      <a class="sister-link" href="https://heimweh17.github.io/saturday-lab/" target="_blank" rel="noopener noreferrer" title="Saturday Lab · College Football">Football ↗</a>
+    </div>
+    <nav aria-label="Main">
+      <a href="#rank">Rankings</a>
+      <a href="#scores">Scores</a>
+      <a href="#teams">Teams</a>
+      <a href="#compare">Compare</a>
+      <a href="#trends">Trends</a>
+    </nav>
+    <select id="season" aria-label="Season">
+      <option value="2027">2026–27</option>
+      <option value="2026">2025–26</option>
+    </select>
+  </div>
 </header>
-<main id="content" tabindex="-1"><p>Loading…</p></main>
-<footer><a href="#model">Model</a> · Men’s Division I · <a href="https://github.com/sportsdataverse/hoopR-mbb-data">SportsDataverse / ESPN</a> · <a href="https://github.com/heimweh17/court-lab">GitHub</a></footer>
+<main id="content" tabindex="-1"><div class="loading">Loading…</div></main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a href="#model">Model</a>
+    <span>Men’s Division I</span>
+    <a href="https://heimweh17.github.io/saturday-lab/" target="_blank" rel="noopener noreferrer" title="Saturday Lab · College Football">Saturday Lab ↗</a>
+    <a href="https://github.com/sportsdataverse/hoopR-mbb-data">SportsDataverse / ESPN</a>
+    <a href="https://github.com/heimweh17/court-lab">GitHub</a>
+    <button type="button" id="authorBtn" class="footer-link">Author</button>
+  </div>
+</footer>
+<dialog id="authorModal" class="author-modal" aria-labelledby="authorTitle">
+  <div class="author-modal-head">
+    <h2 id="authorTitle">Author</h2>
+    <button type="button" id="authorClose" class="author-close" aria-label="Close">×</button>
+  </div>
+  <div class="author-modal-body">
+    <div class="author-name">Alex Liu</div>
+    <p>Junior Computer Science student at the University of Florida. Creator of <strong>Court Lab</strong> and <a class="modal-inline-link" href="https://heimweh17.github.io/saturday-lab/" target="_blank" rel="noopener noreferrer">Saturday Lab ↗</a>.</p>
+    <div class="author-links">
+      <a href="https://aliu.me" target="_blank" rel="noopener noreferrer">aliu.me ↗</a>
+      <a href="https://github.com/heimweh17" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="mailto:haozhouliu17@gmail.com">haozhouliu17@gmail.com</a>
+    </div>
+  </div>
+</dialog>
 <script src="app.js"></script>
-</body></html>
+</body>
+</html>
