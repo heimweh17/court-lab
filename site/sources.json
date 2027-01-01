@@ -12,7 +12,7 @@
   "mbb_schedule_2024.parquet": "27889ecf392a9a6281e7898dc39d51a2f4a4576f689533dda0d67c4d57d52602",
   "mbb_schedule_2025.parquet": "e01bf54b51c8d71b00cd8144e9a022ed170af2c2e57787b1cef672340891c45b",
   "mbb_schedule_2026.parquet": "480896940f9502e537513386efa1ece6ed9cac0bcd8bd30f3493aa6254912aec",
-  "mbb_schedule_2027.parquet": "aeacd77c8fbd5099b9f900d0a6f18ac3dcc04bcdf5b006304a4ade04f577934f",
+  "mbb_schedule_2027.parquet": "1ddd8e00edfa8d8e64fffb246d2c98d74d0d93fbf1d9c6458e218448c535bae0",
   "team_box_2014.parquet": "5016ae8b9229c5a02a0e85c0180473b155c13052d33d8782ca7910a176e5f43c",
   "team_box_2015.parquet": "957db531e0a3434ada1852e277e03df729e0a54d917c732461ca6a3733652432",
   "team_box_2016.parquet": "566aef8330dd66810e7feb683de946244dcb1111a329afe77650fb8729e4aa65",
@@ -26,5 +26,5 @@
   "team_box_2024.parquet": "1bcd0510d61d63d64971dc3bc44d582ac7ebc6d45142ebaa99cb62d4b2f7ec01",
   "team_box_2025.parquet": "338bde1740a76b2afa0cdd87c56bfac9c500359fb27fdd5d68f02bf71e926ed6",
   "team_box_2026.parquet": "9cc4a0b24281f81187d59d924280b14cd0b8e0eb7db47f272889b5b8204ed712",
-  "team_box_2027.parquet": "b9c6256fbb0a44f182b21003eba25218256ebf96f77d5a1a01d40888e7f5de27"
+  "team_box_2027.parquet": "9b8bbc8eaed0407d5a6ad02dcf75befa26d97f70dbcb849be3a612ac12661840"
 }
